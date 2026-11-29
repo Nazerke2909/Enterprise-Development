@@ -1,21 +1,18 @@
 package com.example.homework.config;
 
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import com.example.homework.persistence.UserRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 
 @Configuration
-@EnableConfigurationProperties(AuthProperties.class)
 public class AuthConfig {
 
     @Bean
@@ -24,21 +21,15 @@ public class AuthConfig {
     }
 
     @Bean
-    @Profile("dev")
-    public UserDetailsService devUsers(AuthProperties properties, PasswordEncoder encoder) {
-        UserDetails[] users = properties.seed().stream()
-                .map(seed -> User.withUsername(seed.username())
-                        .password(encoder.encode(seed.password()))
-                        .roles(seed.role().name())
+    public UserDetailsService userDetailsService(UserRepository users) {
+        return username -> users.findByUsername(username)
+                .map(user -> User.withUsername(user.getUsername())
+                        .password(user.getPasswordHash())
+                        .roles(user.getRole().name())
+                        .disabled(user.isBlocked())
+                        .accountLocked(user.isBlocked())
                         .build())
-                .toArray(UserDetails[]::new);
-        return new InMemoryUserDetailsManager(users);
-    }
-
-    @Bean
-    @Profile("!dev")
-    public UserDetailsService noUsers() {
-        return new InMemoryUserDetailsManager();
+                .orElseThrow(() -> new UsernameNotFoundException(username));
     }
 
     @Bean

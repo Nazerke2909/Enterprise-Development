@@ -15,7 +15,11 @@ public final class TestTokens {
         return jwt().jwt(j -> j.subject("tom")).authorities(new SimpleGrantedAuthority("ROLE_TEACHER"));
     }
 
-    public static RequestPostProcessor student() {
+        public static RequestPostProcessor student() {
         return jwt().jwt(j -> j.subject("sam")).authorities(new SimpleGrantedAuthority("ROLE_STUDENT"));
+    }
+
+    public static RequestPostProcessor admin() {
+        return jwt().jwt(j -> j.subject("admin")).authorities(new SimpleGrantedAuthority("ROLE_ADMIN"));
     }
 }

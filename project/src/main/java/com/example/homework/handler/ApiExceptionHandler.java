@@ -1,8 +1,17 @@
 package com.example.homework.handler;
 
+import com.example.homework.domain.AlreadyEnrolled;
 import com.example.homework.domain.AssignmentNotFound;
+import com.example.homework.domain.CannotModifySelf;
+import com.example.homework.domain.CourseNotFound;
+import com.example.homework.domain.DeadlineExceeded;
 import com.example.homework.domain.DuplicateAssignment;
+import com.example.homework.domain.DuplicateUser;
 import com.example.homework.domain.ForbiddenTransition;
+import com.example.homework.domain.InvalidInviteCode;
+import com.example.homework.domain.NotEnrolled;
+import com.example.homework.domain.SubmissionNotFound;
+import com.example.homework.domain.UserNotFound;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,9 +60,54 @@ public class ApiExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "VALIDATION", "body must be JSON", correlationId(request));
     }
 
-    @ExceptionHandler(AssignmentNotFound.class)
+        @ExceptionHandler(AssignmentNotFound.class)
     public ResponseEntity<ApiError> onNotFound(AssignmentNotFound ex, HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(CourseNotFound.class)
+    public ResponseEntity<ApiError> onCourseNotFound(CourseNotFound ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage(), correlationId(request));
+    }
+
+        @ExceptionHandler(SubmissionNotFound.class)
+    public ResponseEntity<ApiError> onSubmissionNotFound(SubmissionNotFound ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(UserNotFound.class)
+    public ResponseEntity<ApiError> onUserNotFound(UserNotFound ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(CannotModifySelf.class)
+    public ResponseEntity<ApiError> onCannotModifySelf(CannotModifySelf ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, "CANNOT_MODIFY_SELF", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(InvalidInviteCode.class)
+    public ResponseEntity<ApiError> onInvalidInviteCode(InvalidInviteCode ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, "INVALID_INVITE_CODE", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(AlreadyEnrolled.class)
+    public ResponseEntity<ApiError> onAlreadyEnrolled(AlreadyEnrolled ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, "ALREADY_ENROLLED", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(NotEnrolled.class)
+    public ResponseEntity<ApiError> onNotEnrolled(NotEnrolled ex, HttpServletRequest request) {
+        return build(HttpStatus.FORBIDDEN, "NOT_ENROLLED", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(DeadlineExceeded.class)
+    public ResponseEntity<ApiError> onDeadlineExceeded(DeadlineExceeded ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, "DEADLINE_EXCEEDED", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(DuplicateUser.class)
+    public ResponseEntity<ApiError> onDuplicateUser(DuplicateUser ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, "DUPLICATE_USER", ex.getMessage(), correlationId(request));
     }
 
     @ExceptionHandler(DuplicateAssignment.class)
@@ -90,9 +144,14 @@ public class ApiExceptionHandler {
                 correlationId(request));
     }
 
-    @ExceptionHandler(ForbiddenTransition.class)
+        @ExceptionHandler(ForbiddenTransition.class)
     public ResponseEntity<ApiError> onForbiddenTransition(ForbiddenTransition ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, "FORBIDDEN_TRANSITION", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiError> onIllegalArgument(IllegalArgumentException ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "VALIDATION", ex.getMessage(), correlationId(request));
     }
 
     @ExceptionHandler(Exception.class)

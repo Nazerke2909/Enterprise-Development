@@ -6,13 +6,17 @@ public final class AccessPolicy {
     }
 
     public static boolean canCreate(Role role) {
-        return role == Role.TEACHER;
+        return role == Role.TEACHER || role == Role.ADMIN;
     }
 
     public static boolean canMove(Role role, AssignmentStatus to) {
-        return role != null && switch (role) {
+        if (role == null) {
+            return false;
+        }
+        return switch (role) {
             case STUDENT -> to == AssignmentStatus.SUBMITTED;
             case TEACHER -> to == AssignmentStatus.CHECKED || to == AssignmentStatus.APPROVED;
+            case ADMIN -> true;
         };
     }
 
