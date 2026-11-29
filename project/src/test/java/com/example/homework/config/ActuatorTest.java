@@ -38,6 +38,13 @@ class ActuatorTest {
     }
 
     @Test
+    void prometheusMetricsRequireAToken() throws Exception {
+        mvc.perform(get("/actuator/prometheus")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/actuator/prometheus").with(TestTokens.student()))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void dangerousEndpointsStayClosed() throws Exception {
         for (String name : new String[]{"env", "beans", "heapdump", "shutdown"}) {
             mvc.perform(get("/actuator/" + name)).andExpect(status().isUnauthorized());

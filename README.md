@@ -42,7 +42,7 @@ The transition logic lives in small `Rule` implementations (plain Java, no Sprin
 | ApprovedIsFinalRule | Stop-factor: an approved assignment is finished | APPROVED → SUBMITTED (No) |
 | TransitionRule | Only the listed transitions are allowed | ASSIGNED → SUBMITTED, SUBMITTED → CHECKED, CHECKED → APPROVED (Yes); CHECKED → ASSIGNED (No) |
 
-#Architecture
+# Architecture
 ```mermaid
 flowchart TD
     dto["<b>dto</b><br/>(JSON later)"]
@@ -108,8 +108,8 @@ A duplicate `business_key` becomes `DuplicateAssignment` (unchecked, in `domain`
 
 | Profile | How | Database |
 |---|---|---|
-| dev (default) | `mvn spring-boot:run` | `localhost, db/user/password 'css'` |
-| prod | `SPRING_PROFILES_ACTIVE=prod` + `CSS_DB_URL`, `CSS_DB_USER`, `CSS_DB_PASSWORD`, `CSS_DNSHOWDOWN` | from env |
+| dev (default) | `mvn spring-boot:run` | `http://localhost:8080`, database `localhost:5432/css` |
+| prod | `SPRING_PROFILES_ACTIVE=prod` + `CSS_DB_URL`, `CSS_DB_USER`, `CSS_DB_PASSWORD`, `CSS_JWT_SECRET`, `CSS_DOWNSTREAM_URL` (`CSS_DOWNSTREAM_TIMEOUT` optional) | from env |
 
 API: `POST /api/v1/assignments`, `GET /api/v1/assignments/{id}`.
 
@@ -333,6 +333,7 @@ Roles: **STUDENT** (junior) and **TEACHER** (senior). Locked action: **approve**
 | GET /api/me | yes | yes | 401 |
 | GET /actuator/health | anyone | anyone | allowed |
 | GET /actuator/info | yes | yes | 401 |
+| GET /actuator/prometheus | yes | yes | 401 |
 | Auth page `/`, `/index.html`, `/app.css`, `/app.js` | anyone | anyone | allowed |
 | springdoc UI and /v3/api-docs/** | anyone | anyone | allowed |
 | Anything else (env, heapdump, ...) | 403 | 403 | 401 |

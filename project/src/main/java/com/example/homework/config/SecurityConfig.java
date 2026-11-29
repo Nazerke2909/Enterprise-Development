@@ -59,6 +59,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/admin/**").hasRole(ADMIN)
                         .requestMatchers("/api/v1/**").hasAnyRole(SENIOR, JUNIOR, ADMIN)
                         .requestMatchers("/api/me").hasAnyRole(SENIOR, JUNIOR, ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/actuator/prometheus").hasAnyRole(SENIOR, JUNIOR, ADMIN)
                         .requestMatchers(HttpMethod.GET, "/actuator/info").hasAnyRole(SENIOR, JUNIOR, ADMIN)
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth -> oauth
