@@ -1,6 +1,7 @@
 package com.example.homework.handler;
 
 import com.example.homework.config.AssignmentService;
+import com.example.homework.config.Application;
 import com.example.homework.domain.AssignmentStatus;
 import com.example.homework.persistence.AssignmentEntity;
 import com.example.homework.persistence.AssignmentRepository;
