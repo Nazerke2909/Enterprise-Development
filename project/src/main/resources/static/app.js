@@ -87,6 +87,10 @@
         "Описание": "Description",
         "Срок сдачи": "Deadline",
         "Действия": "Actions",
+        "Сессия истекла": "Session expired",
+        "Войдите снова": "Please sign in again",
+        "Подтверждение": "Confirmation",
+        "Подтвердить": "Confirm",
         "Нет данных": "No data",
         "Загрузить": "Upload",
         "Загрузка": "Loading",
@@ -94,21 +98,270 @@
         "Не удалось": "Failed",
         "гость": "guest",
         "да": "yes",
-        "нет": "no"
+        "нет": "no",
+        "С возвращением": "Welcome back",
+        "Войдите, чтобы продолжить работу": "Sign in to continue",
+        "Имя пользователя": "Username",
+        "например, student": "for example, student",
+        "Пароль": "Password",
+        "Войти": "Sign in",
+        "Нет аккаунта?": "No account?",
+        "Зарегистрироваться": "Register",
+        "Демо-аккаунты": "Demo accounts",
+        "заполнить": "fill",
+        "Вход…": "Signing in...",
+        "Вход не удался": "Sign-in failed",
+        "Токен не получен": "Token was not received",
+        "Профиль недоступен": "Profile unavailable",
+        "Добро пожаловать": "Welcome",
+        "Сетевая ошибка": "Network error",
+        "Создать аккаунт": "Create account",
+        "Регистрация студента": "Student registration",
+        "от 3 до 60 символов": "3 to 60 characters",
+        "минимум 6 символов": "minimum 6 characters",
+        "Повторите пароль *": "Repeat password *",
+        "Уже есть аккаунт?": "Already have an account?",
+        "Пароли не совпадают": "Passwords do not match",
+        "Создание…": "Creating...",
+        "Аккаунт создан": "Account created",
+        "Теперь можно войти": "You can now sign in",
+        "Регистрация не удалась": "Registration failed",
+        "Обзор вашей активности": "Overview of your activity",
+        "Обучение": "Learning",
+        "Работа": "Work",
+        "В работе": "In progress",
+        "Ближайшие дедлайны": "Upcoming deadlines",
+        "Мои курсы": "My courses",
+        "Без описания": "No description",
+        "Последние уведомления": "Recent notifications",
+        "Пока нет курсов": "No courses yet",
+        "Новых уведомлений нет.": "No new notifications.",
+        "Нет дедлайнов": "No deadlines",
+        "Задания с ограничением по времени появятся здесь.": "Time-limited assignments will appear here.",
+        "Присоединяйтесь по коду приглашения.": "Join using an invitation code.",
+        "Перейти к курсам": "Go to courses",
+        "Тишина": "No activity",
+        "Пользователи": "Users",
+        "Сдано работ": "Submitted work",
+        "Студенты": "Students",
+        "Админы": "Admins",
+        "Заблокированы": "Blocked",
+        "Быстрые действия": "Quick actions",
+        "Управление пользователями": "Manage users",
+        "Курсы платформы": "Platform courses",
+        "Системные логи": "System logs",
+        "Статистика недоступна": "Statistics unavailable",
+        "Ошибка загрузки": "Loading error",
+        "Управление курсами": "Manage courses",
+        "Ваши курсы": "Your courses",
+        "Создавайте курсы и делитесь кодом приглашения со студентами.": "Create courses and share invitation codes with students.",
+        "Присоединяйтесь к курсам по коду приглашения.": "Join courses using an invitation code.",
+        "Новый курс": "New course",
+        "Кратко о курсе": "Brief course description",
+        "Курс создан": "Course created",
+        "Код: ": "Code: ",
+        "Курсы недоступны": "Courses unavailable",
+        "Код приглашения": "Invitation code",
+        "например, DEMO-2026": "for example, DEMO-2026",
+        "Присоединиться": "Join",
+        "Вы записаны": "Enrolled",
+        "Не записаны": "Not enrolled",
+        "Открыть": "Open",
+        "Курсов пока нет": "No courses yet",
+        "Создайте первый курс кнопкой выше.": "Create the first course using the button above.",
+        "Введите код приглашения, чтобы присоединиться.": "Enter an invitation code to join.",
+        "Курс не найден": "Course not found",
+        "Курсы": "Courses",
+        "Код:": "Code:",
+        "Записаны": "Enrolled",
+        "Все задания": "All assignments",
+        "Редактировать": "Edit",
+        "Загрузить материал": "Upload material",
+        "Журнал": "Gradebook",
+        "Задания курса": "Course assignments",
+        "Материалы": "Materials",
+        "Материалов нет": "No materials",
+        "Преподаватель может загрузить файлы курса.": "The teacher can upload course files.",
+        "Редактировать курс": "Edit course",
+        "Курс обновлён": "Course updated",
+        "Материал загружен": "Material uploaded",
+        "Не удалось загрузить": "Upload failed",
+        "Новое задание": "New assignment",
+        "Бизнес-ключ": "Business key",
+        "Дедлайн": "Deadline",
+        "Необязательно": "Optional",
+        "Максимум баллов": "Maximum points",
+        "Задание создано": "Assignment created",
+        "Не удалось создать": "Creation failed",
+        "Заданий нет": "No assignments",
+        "Создайте первое задание.": "Create the first assignment.",
+        "Пока заданий нет.": "There are no assignments yet.",
+        "Назначены": "Assigned",
+        "Сданы": "Submitted",
+        "Проверены": "Reviewed",
+        "Приняты": "Approved",
+        "Баллы": "Points",
+        "Сдать": "Submit",
+        "Проверить": "Review",
+        "Задание не найдено": "Assignment not found",
+        "Без курса": "No course",
+        "Макс:": "Max:",
+        "Дедлайн:": "Deadline:",
+        "Сдать работу": "Submit work",
+        "Проверить работы": "Review submissions",
+        "Мои сдачи": "My submissions",
+        "Дата": "Date",
+        "Текст": "Text",
+        "Файл": "File",
+        "Вы ещё не сдавали": "You have not submitted yet",
+        "Отправьте решение до дедлайна.": "Submit your solution before the deadline.",
+        "Хеш": "Hash",
+        "Оценить": "Grade",
+        "Работ пока нет": "No submissions yet",
+        "Студенты ещё не сдали это задание.": "Students have not submitted this assignment yet.",
+        "Все сдачи": "All submissions",
+        "К проверке": "To review",
+        "Задание проверено": "Assignment reviewed",
+        "Можно финально принять.": "It can now be accepted.",
+        "Принять задание": "Accept assignment",
+        "Задание принято": "Assignment accepted",
+        "Не удалось принять": "Acceptance failed",
+        "История сдач": "Submission history",
+        "История недоступна": "History unavailable",
+        "Ответ": "Response",
+        "Оценка": "Grade",
+        "Сдач нет": "No submissions",
+        "Вы ещё не отправляли решение.": "You have not submitted a solution yet.",
+        "Новая сдача": "New submission",
+        "Попытки": "Attempts",
+        "Все ваши попытки по заданию.": "All your attempts for this assignment.",
+        "На доработку": "Needs revision",
+        "Сдача работы": "Submit work",
+        "Отправка решения": "Submit solution",
+        "Отправить решение": "Submit solution",
+        "Задание:": "Assignment:",
+        "Назад к заданию": "Back to assignment",
+        "Ваш ответ": "Your response",
+        "Дедлайн истёк.": "The deadline has passed.",
+        "Отправка новой сдачи недоступна, но вы можете редактировать существующую до блокировки.": "New submissions are unavailable, but you can edit an existing submission until it is locked.",
+        "Текстовый ответ": "Text response",
+        "Напишите ответ здесь…": "Write your response here...",
+        "Отправить текст": "Submit text",
+        "Загрузить файл": "Upload file",
+        "Можно отправить и текст, и файл.": "You can submit both text and a file.",
+        "Пустой ответ": "Empty response",
+        "Введите текст": "Enter text",
+        "Ответ отправлен": "Response submitted",
+        "Не удалось отправить": "Submission failed",
+        "Файл не выбран": "No file selected",
+        "Файл загружен": "File uploaded",
+        "Оценка и возврат на доработку": "Grading and return for revision",
+        "Выберите задание, изучите сдачи студентов и выставьте оценки.": "Select an assignment, review student submissions, and assign grades.",
+        "Проверять работы могут только преподаватели.": "Only teachers can review submissions.",
+        "Пока никто не сдал это задание.": "Nobody has submitted this assignment yet.",
+        "Студент": "Student",
+        "Без текстового ответа": "No text response",
+        "Комментарий": "Comment",
+        "Комментарий…": "Comment...",
+        "Выставить": "Assign",
+        "Вернуть": "Return",
+        "Возвращено": "Returned",
+        "Текущая оценка:": "Current grade:",
+        "Оценка не выставлена": "No grade assigned",
+        "Оценка сохранена": "Grade saved",
+        "Не удалось оценить": "Grading failed",
+        "Вернуть на доработку?": "Return for revision?",
+        "Работа будет возвращена студенту с комментарием.": "The work will be returned to the student with a comment.",
+        "Работа возвращена": "Work returned",
+        "Не удалось вернуть": "Return failed",
+        "Журнал оценок доступен преподавателям.": "The gradebook is available to teachers.",
+        "Успеваемость по курсу": "Course performance",
+        "Сводная таблица оценок студентов по заданиям курса. Экспорт в CSV.": "Summary of student grades for course assignments. Export to CSV.",
+        "Экспорт CSV": "Export CSV",
+        "Экспорт готов": "Export ready",
+        "Не удалось экспортировать": "Export failed",
+        "Журнал недоступен": "Gradebook unavailable",
+        "В курсе нет студентов": "No students in the course",
+        "Добавьте студентов на странице курса.": "Add students on the course page.",
+        "Среднее": "Average",
+        "Доработка": "Revision",
+        "Журнал": "Gradebook",
+        "События по вашим заданиям и работам.": "Events related to your assignments and work.",
+        "Отметить все прочитанными": "Mark all as read",
+        "Все прочитаны": "All marked as read",
+        "новое": "new",
+        "Ваш аккаунт": "Your account",
+        "Информация о вашем аккаунте.": "Information about your account.",
+        "Роль": "Role",
+        "Отображаемое имя": "Display name",
+        "Отображаемое имя (локально)": "Display name (local)",
+        "Как к вам обращаться": "What should we call you",
+        "Например, Анна": "For example, Anna",
+        "Хранится локально в браузере и влияет только на подписи в интерфейсе.": "Stored locally in your browser and used only for interface labels.",
+        "Выйти?": "Log out?",
+        "Вы завершите текущую сессию.": "You will end your current session.",
+        "Панель админа": "Admin panel",
+        "Панель администратора": "Admin panel",
+        "Управление платформой": "Platform management",
+        "Пользователи, курсы, статистика и логи.": "Users, courses, statistics, and logs.",
+        "Панель управления": "Management panel",
+        "Пользователь": "User",
+        "Создан": "Created",
+        "Заблокирован": "Blocked",
+        "Активен": "Active",
+        "Разблокировать": "Unblock",
+        "Блокировать": "Block",
+        "Пользователь заблокирован": "User blocked",
+        "Пользователь разблокирован": "User unblocked",
+        "Назначить роль": "Assign role",
+        "Применить": "Apply",
+        "Роль назначена": "Role assigned",
+        "Описание": "Description",
+        "Код": "Code",
+        "Удалить курс?": "Delete course?",
+        "Действие необратимо.": "This action is irreversible.",
+        "Курс удалён": "Course deleted",
+        "Все курсы": "All courses",
+        "Всего пользователей": "Total users",
+        "Администраторы": "Administrators",
+        "Записи на курсы": "Course enrollments",
+        "Логов нет": "No logs",
+        "Нет записей.": "No records.",
+        "Обновить": "Refresh",
+        "Недоступно": "Unavailable",
+        "Ошибка": "Error",
+        "Меню": "Menu",
+        "Закрыть": "Close",
+        "Действия": "Actions"
     };
 
     function translatedText(text) {
-        if (state.locale === "ru") {
-            var ru = {};
-            for (var key in translations) ru[translations[key]] = key;
-            return ru[text] || text;
+        if (!text || typeof text !== "string") return text;
+        var replacements = [];
+        for (var ru in translations) {
+            if (!Object.prototype.hasOwnProperty.call(translations, ru)) continue;
+            replacements.push({
+                source: state.locale === "en" ? ru : translations[ru],
+                target: state.locale === "en" ? translations[ru] : ru
+            });
         }
-        return translations[text] || text;
+        replacements.sort(function (a, b) { return b.source.length - a.source.length; });
+        replacements.forEach(function (r) {
+            if (!r.source) return;
+            text = text.split(r.source).join(r.target);
+        });
+        return text;
     }
 
     function applyLocale(root) {
         root = root || document.body;
         document.documentElement.lang = state.locale;
+        var description = document.querySelector('meta[name="description"]');
+        if (description) {
+            description.setAttribute("content", state.locale === "en"
+                ? "A platform for managing courses, assignments, grading, and results."
+                : "Платформа для управления домашними заданиями: курсы, задания, проверка и оценки.");
+        }
         var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
         var nodes = [];
         var node;
@@ -147,6 +400,32 @@
         return (window.crypto && crypto.randomUUID)
             ? crypto.randomUUID()
             : "web-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+    }
+
+    function icon(name) {
+        var icons = {
+            star: '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
+            dashboard: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+            courses: '<path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H11v15H5.5A2.5 2.5 0 0 0 3 21Z"/><path d="M21 6.5A2.5 2.5 0 0 0 18.5 4H13v15h5.5A2.5 2.5 0 0 1 21 21Z"/>',
+            assignments: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>',
+            review: '<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>',
+            gradebook: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 7v10M16 7v10M3 12h18"/>',
+            notifications: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+            profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+            settings: '<path d="M9.7 2.8h4.6l.7 2.1a8 8 0 0 1 1.7.7l2-1 2.3 2.3-1 2a8 8 0 0 1 .7 1.7l2.1.7v4.6l-2.1.7a8 8 0 0 1-.7 1.7l1 2-2.3 2.3-2-1a8 8 0 0 1-1.7.7l-.7 2.1H9.7l-.7-2.1a8 8 0 0 1-1.7-.7l-2 1-2.3-2.3 1-2a8 8 0 0 1-.7-1.7l-2.1-.7V10l2.1-.7A8 8 0 0 1 3 7.6l-1-2 2.3-2.3 2 1a8 8 0 0 1 1.7-.7Z"/><circle cx="12" cy="12" r="3.2"/>',
+            admin: '<path d="M12 3 5 6v5c0 4.7 2.9 8.2 7 10 4.1-1.8 7-5.3 7-10V6Z"/><path d="m9 12 2 2 4-4"/>',
+            document: '<path d="M6 2h8l4 4v16H6Z"/><path d="M14 2v5h5M9 13h6M9 17h6"/>',
+            menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+            blocked: '<circle cx="12" cy="12" r="9"/><path d="m6 18 12-12"/>',
+            teacher: '<circle cx="12" cy="7" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/><path d="M4 4 2 5l2 1M20 4l2 1-2 1"/>',
+            submissions: '<path d="M4 5h16v14H4Z"/><path d="m8 12 2.5 2.5L16 9"/>',
+            logs: '<path d="M5 3h14v18H5Z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+            calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+            folder: '<path d="M3 7h7l2 2h9v10H3Z"/><path d="M3 7V5h7l2 2"/>',
+            search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+            inbox: '<path d="M4 4h16v16H4Z"/><path d="M4 13h5l2 3h2l2-3h5"/>'
+        };
+        return '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (icons[name] || icons.star) + "</svg>";
     }
 
     function initials(name) {
@@ -204,6 +483,8 @@
     function toast(title, msg, kind) {
         var stack = $("#toast-stack");
         if (!stack) return;
+        title = translatedText(title);
+        msg = translatedText(msg);
         var t = el(
             '<div class="toast ' + (kind || "info") + '">' +
             '<div class="t-bar"></div>' +
@@ -415,27 +696,26 @@
 
         var role = roleOf();
         var roleLabel = role === "ADMIN" ? "Администратор" : role === "TEACHER" ? "Преподаватель" : "Студент";
-        var unread = state.notifications.filter(function (n) { return !n.read; }).length;
         var active = parseHash().path;
 
         var links = [
             { section: "Основное" },
-            { href: "/dashboard", label: "Дашборд", ico: "◈" },
-            { href: "/courses", label: "Курсы", ico: "❐" },
-            { href: "/assignments", label: "Задания", ico: "✎" }
+            { href: "/dashboard", label: "Дашборд", ico: "dashboard" },
+            { href: "/courses", label: "Курсы", ico: "courses" },
+            { href: "/assignments", label: "Задания", ico: "assignments" }
         ];
         if (isTeacher()) {
             links.push({ section: "Преподавание" });
-            links.push({ href: "/grading", label: "Проверка работ", ico: "✓" });
-            links.push({ href: "/gradebook", label: "Журнал оценок", ico: "▦" });
+            links.push({ href: "/grading", label: "Проверка работ", ico: "review" });
+            links.push({ href: "/gradebook", label: "Журнал оценок", ico: "gradebook" });
         }
         links.push({ section: "Аккаунт" });
-        links.push({ href: "/notifications", label: "Уведомления", ico: "◔", badge: unread });
-        links.push({ href: "/profile", label: "Профиль", ico: "◎" });
-        links.push({ href: "/settings", label: "Настройки", ico: "⚙" });
+        links.push({ href: "/notifications", label: "Уведомления", ico: "notifications" });
+        links.push({ href: "/profile", label: "Профиль", ico: "profile" });
+        links.push({ href: "/settings", label: "Настройки", ico: "settings" });
         if (isAdmin()) {
             links.push({ section: "Администрирование" });
-            links.push({ href: "/admin", label: "Панель админа", ico: "★" });
+            links.push({ href: "/admin", label: "Панель админа", ico: "admin" });
         }
 
         var navHtml = links.map(function (l) {
@@ -444,15 +724,14 @@
                 ? active === l.href
                 : active === l.href || active.indexOf(l.href + "/") === 0 || (l.href === "/assignments" && active.indexOf("/submissions") === 0);
             return '<a class="nav-link' + (isActive ? " active" : "") + '" href="#' + l.href + '">' +
-                '<span class="ico">' + l.ico + '</span>' + esc(l.label) +
-                (l.badge ? '<span class="badge badge-violet">' + l.badge + '</span>' : "") +
+                '<span class="ico">' + icon(l.ico) + '</span>' + esc(l.label) +
                 "</a>";
         }).join("");
 
         $("#sidebar").innerHTML =
             '<div class="brand">' +
-            '<div class="brand-logo">✦</div>' +
-            '<div class="brand-text"><b>Quanta</b><span>кабинет</span></div>' +
+            '<div class="brand-logo brand-logo-q">Q</div>' +
+            '<div class="brand-text"><b>Quanta</b></div>' +
             "</div>" +
             navHtml +
             '<div class="sidebar-footer">' +
@@ -468,13 +747,11 @@
         $("#sb-logout").addEventListener("click", function () { logout(); });
 
         $("#topbar").innerHTML =
-            '<button class="btn btn-ghost btn-icon mobile-toggle" id="mobile-toggle" aria-label="Меню">☰</button>' +
+            '<button class="btn btn-ghost btn-icon mobile-toggle" id="mobile-toggle" aria-label="Меню">' + icon("menu") + "</button>" +
             '<div><div class="topbar-title" id="tb-title">Дашборд</div>' +
             '<div class="topbar-sub" id="tb-sub"></div></div>' +
             '<div class="topbar-actions">' +
-            '<a class="btn btn-ghost btn-icon" href="#/notifications" aria-label="Уведомления" style="position:relative">◔' +
-            (unread ? '<span class="badge badge-violet" style="position:absolute;top:-6px;right:-6px;padding:0 5px;font-size:10px">' + unread + "</span>" : "") +
-            "</a>" +
+            '<a class="btn btn-ghost btn-icon" href="#/notifications" aria-label="Уведомления">' + icon("notifications") + "</a>" +
             '<div class="avatar sm" title="' + esc(meName()) + '">' + esc(initials(meName())) + "</div>" +
             "</div>";
 
@@ -526,8 +803,8 @@
             "</div>";
     }
 
-    function statCard(label, value, icon) {
-        return '<div class="stat"><span class="icon">' + icon + "</span>" +
+    function statCard(label, value, iconName) {
+        return '<div class="stat"><span class="icon">' + icon(iconName) + "</span>" +
             '<div class="label">' + esc(label) + "</div>" +
             '<div class="value">' + esc(value) + "</div></div>";
     }
@@ -544,8 +821,8 @@
             '<div class="skeleton" style="height:14px;width:65%"></div></div>';
     }
 
-    function emptyState(icon, title, sub, actionHtml) {
-        return '<div class="empty"><div class="big">' + icon + "</div>" +
+    function emptyState(iconName, title, sub, actionHtml) {
+        return '<div class="empty"><div class="big">' + icon(iconName) + "</div>" +
             "<h3>" + esc(title) + "</h3>" +
             '<p class="muted mt-1">' + esc(sub || "") + "</p>" +
             (actionHtml ? '<div class="mt-2">' + actionHtml + "</div>" : "") +
@@ -568,6 +845,7 @@
             $('[data-x="ok"]', backdrop).addEventListener("click", function () { cleanup(); resolve(true); });
             backdrop.addEventListener("click", function (e) { if (e.target === backdrop) { cleanup(); resolve(false); } });
             root.appendChild(backdrop);
+            applyLocale(backdrop);
         });
     }
 
@@ -645,7 +923,7 @@
         document.title = (state.locale === "en" ? "Sign in" : "Вход") + " — Quanta";
         view.innerHTML =
             '<div class="auth-wrap"><div class="auth-card">' +
-            '<div class="auth-brand"><div class="brand-logo">✦</div>' +
+            '<div class="auth-brand"><div class="brand-logo brand-logo-q">Q</div>' +
             "<h1>С возвращением</h1><p>Войдите, чтобы продолжить работу</p></div>" +
             '<form id="login-form">' +
             '<div class="field"><label for="l-user">Имя пользователя</label>' +
@@ -671,11 +949,11 @@
         $("#login-form", view).addEventListener("submit", function (e) {
             e.preventDefault();
             var btn = $("#l-btn");
-            btn.disabled = true; btn.textContent = "Вход…";
+            btn.disabled = true; btn.textContent = translatedText("Вход…");
             var username = $("#l-user").value.trim();
             api("POST", "/api/v1/auth/login", { username: username, password: $("#l-pass").value })
                 .then(function (res) {
-                    btn.disabled = false; btn.textContent = "Войти";
+                    btn.disabled = false; btn.textContent = translatedText("Войти");
                     if (!res.ok) { handleError(res, "Вход не удался"); return; }
                     var token = res.data && res.data.accessToken;
                     if (!token) { toastErr("Вход не удался", "Токен не получен"); return; }
@@ -688,7 +966,7 @@
                         return loadNotifications().then(function () { navigate("/dashboard"); });
                     });
                 })
-                .catch(function () { btn.disabled = false; btn.textContent = "Войти"; toastErr("Сетевая ошибка"); });
+                .catch(function () { btn.disabled = false; btn.textContent = translatedText("Войти"); toastErr("Сетевая ошибка"); });
         });
     });
 
@@ -696,7 +974,7 @@
         document.title = (state.locale === "en" ? "Sign up" : "Регистрация") + " — Quanta";
         view.innerHTML =
             '<div class="auth-wrap"><div class="auth-card">' +
-            '<div class="auth-brand"><div class="brand-logo">✦</div>' +
+            '<div class="auth-brand"><div class="brand-logo brand-logo-q">Q</div>' +
             "<h1>Создать аккаунт</h1><p>Регистрация студента</p></div>" +
             '<form id="reg-form">' +
             '<div class="field"><label for="r-user">Имя пользователя *</label>' +
@@ -715,22 +993,19 @@
             var u = $("#r-user").value.trim(), p = $("#r-pass").value, p2 = $("#r-pass2").value;
             if (p !== p2) { toastErr("Пароли не совпадают"); return; }
             var btn = $("#r-btn");
-            btn.disabled = true; btn.textContent = "Создание…";
+            btn.disabled = true; btn.textContent = translatedText("Создание…");
             api("POST", "/api/v1/auth/register", { username: u, password: p }).then(function (res) {
-                btn.disabled = false; btn.textContent = "Создать аккаунт";
+                btn.disabled = false; btn.textContent = translatedText("Создать аккаунт");
                 if (res.ok) { toastOk("Аккаунт создан", "Теперь можно войти"); navigate("/login"); }
                 else { handleError(res, "Регистрация не удалась"); }
-            }).catch(function () { btn.disabled = false; btn.textContent = "Создать аккаунт"; toastErr("Сетевая ошибка"); });
+            }).catch(function () { btn.disabled = false; btn.textContent = translatedText("Создать аккаунт"); toastErr("Сетевая ошибка"); });
         });
     });
 
     /* --------------------------------------------------------- Dashboard */
     route("/dashboard", function (view) {
-        setTopbar("Дашборд", "Обзор вашей активности");
-        view.innerHTML = pageHead("Обзор", "Привет, " + meName() + " 👋",
-            roleOf() === "STUDENT" ? "Здесь ваши курсы, задания и последние уведомления."
-                : roleOf() === "TEACHER" ? "Управляйте курсами, заданиями и проверкой работ."
-                : "Полный контроль над платформой Quanta.");
+        setTopbar("Дашборд", "");
+        view.innerHTML = pageHead("Обзор", state.locale === "en" ? "Courses" : "Курсы");
         var body = el('<div id="dash-body"></div>');
         view.appendChild(body);
         loading(body);
@@ -751,39 +1026,16 @@
             var relevant = assignments.filter(function (a) {
                 return !a.courseId || myCourseIds.indexOf(a.courseId) !== -1 || isTeacher();
             });
-            var byStatus = { ASSIGNED: 0, SUBMITTED: 0, CHECKED: 0, APPROVED: 0 };
-            relevant.forEach(function (a) { byStatus[a.status] = (byStatus[a.status] || 0) + 1; });
-            var unread = notifs.filter(function (n) { return !n.read; }).length;
-            var upcoming = relevant.filter(function (a) { return a.deadline; })
-                .sort(function (a, b) { return new Date(a.deadline) - new Date(b.deadline); }).slice(0, 4);
-
-            var cards =
-                '<div class="grid cols-4 mt-2">' +
-                statCard("Курсы", courses.length, "❐") +
-                statCard("Задания", relevant.length, "✎") +
-                statCard("В работе", byStatus.SUBMITTED + byStatus.CHECKED, "✓") +
-                statCard("Уведомления", unread, "◔") +
-                "</div>";
-
-            var deadlines = card("Ближайшие дедлайны", upcoming.length
-                ? upcoming.map(function (a) {
-                    return '<a class="list-row" href="#/assignments/' + a.id + '">' +
-                        '<div class="grow"><div style="font-weight:600">' + esc(a.title) + "</div>" +
-                        '<div class="small muted">' + esc(a.businessKey) + " · " + fmtDate(a.deadline) + " (" + relative(a.deadline) + ")</div></div>" +
-                        statusBadge(a.status) + "</a>";
-                }).join("")
-                : emptyState("🗓", "Нет дедлайнов", "Задания с ограничением по времени появятся здесь.", '<a class="btn btn-sm btn-ghost" href="#/assignments">Все задания</a>'),
-                '<a class="btn btn-sm btn-ghost" href="#/assignments">Все</a>');
-
-            var myCourses = card("Мои курсы", courses.length
-                ? courses.slice(0, 4).map(function (c) {
-                    return '<a class="list-row" href="#/courses/' + c.id + '">' +
-                        '<div class="avatar sm">' + esc(initials(c.title)) + "</div>" +
-                        '<div class="grow"><div style="font-weight:600">' + esc(c.title) + "</div>" +
-                        '<div class="small muted">' + esc((c.description || "Без описания").slice(0, 60)) + "</div></div></a>";
-                }).join("")
-                : emptyState("📚", "Пока нет курсов", "Присоединяйтесь по коду приглашения.", '<a class="btn btn-sm btn-primary" href="#/courses">Перейти к курсам</a>'),
-                '<a class="btn btn-sm btn-ghost" href="#/courses">Все</a>');
+            var courseGrid = courses.length
+                ? '<div class="course-grid">' + courses.map(function (c) {
+                    return '<a class="course-card" href="#/courses/' + c.id + '">' +
+                        '<div class="course-card-cover"><div class="course-card-mark">' + esc(initials(c.title)) + "</div></div>" +
+                        '<div class="course-card-body"><h3>' + esc(c.title) + "</h3>" +
+                        '<p>' + esc((c.description || "Без описания").slice(0, 90)) + "</p>" +
+                        '<div class="course-card-meta"><span class="chip mono">' + esc(c.inviteCode) + "</span></div></div>" +
+                        "</a>";
+                }).join("") + "</div>"
+                : '<div class="card">' + emptyState("courses", "Пока нет курсов", "Присоединяйтесь по коду приглашения.", '<a class="btn btn-sm btn-primary" href="#/courses">Перейти к курсам</a>') + "</div>";
 
             var recent = notifs.length
                 ? notifs.slice(0, 5).map(function (n) {
@@ -791,12 +1043,16 @@
                         '<div class="grow"><div class="small">' + esc(n.message) + "</div>" +
                         '<div class="small muted">' + fmtDateTime(n.createdAt) + "</div></div></div>";
                 }).join("")
-                : emptyState("🔔", "Тишина", "Новых уведомлений нет.");
+                : emptyState("notifications", "Тишина", "Новых уведомлений нет.");
 
-            host.innerHTML = cards +
-                '<div class="grid cols-2 mt-3">' + deadlines + myCourses + "</div>" +
-                '<div class="mt-3">' + card("Последние уведомления", recent,
-                    '<a class="btn btn-sm btn-ghost" href="#/notifications">Все</a>') + "</div>";
+            host.innerHTML =
+                '<div class="dashboard-layout">' +
+                '<div class="dashboard-courses">' + courseGrid + "</div>" +
+                '<aside class="dashboard-notifications">' +
+                '<div class="notification-panel-head"><h2>' + (state.locale === "en" ? "Notifications" : "Уведомления") + "</h2>" +
+                '<a class="btn btn-sm btn-ghost" href="#/notifications">' + (state.locale === "en" ? "View all" : "Все") + "</a></div>" +
+                recent +
+                "</aside></div>";
         });
     }
 
@@ -804,26 +1060,25 @@
         api("GET", "/api/v1/admin/stats").then(function (res) {
             if (!res.ok) { handleError(res, "Статистика недоступна"); return; }
             var s = res.data || {};
-            var unread = state.notifications.filter(function (n) { return !n.read; }).length;
             host.innerHTML =
                 '<div class="grid cols-4 mt-2">' +
-                statCard("Пользователи", s.totalUsers || 0, "👥") +
-                statCard("Курсы", s.totalCourses || 0, "❐") +
-                statCard("Задания", s.totalAssignments || 0, "✎") +
-                statCard("Сдано работ", s.totalSubmissions || 0, "☑") +
+                statCard("Пользователи", s.totalUsers || 0, "profile") +
+                statCard("Курсы", s.totalCourses || 0, "courses") +
+                statCard("Задания", s.totalAssignments || 0, "assignments") +
+                statCard("Сдано работ", s.totalSubmissions || 0, "submissions") +
                 "</div>" +
                 '<div class="grid cols-4 mt-3">' +
-                statCard("Студенты", s.students || 0, "🎓") +
-                statCard("Преподаватели", s.teachers || 0, "👨‍🏫") +
-                statCard("Админы", s.admins || 0, "★") +
-                statCard("Заблокированы", s.blockedUsers || 0, "⛔") +
+                statCard("Студенты", s.students || 0, "profile") +
+                statCard("Преподаватели", s.teachers || 0, "teacher") +
+                statCard("Админы", s.admins || 0, "admin") +
+                statCard("Заблокированы", s.blockedUsers || 0, "blocked") +
                 "</div>" +
                 '<div class="mt-3">' + card("Быстрые действия",
                     '<div class="row wrap gap-sm">' +
                     '<a class="btn btn-primary" href="#/admin">Управление пользователями</a>' +
                     '<a class="btn btn-ghost" href="#/admin?tab=courses">Курсы платформы</a>' +
                     '<a class="btn btn-ghost" href="#/admin?tab=logs">Системные логи</a>' +
-                    '<a class="btn btn-ghost" href="#/notifications">Уведомления (' + unread + ")</a>" +
+                    '<a class="btn btn-ghost" href="#/notifications">Уведомления</a>' +
                     "</div>") + "</div>";
         }).catch(function () { handleError({ status: 0, data: null }, "Ошибка загрузки"); });
     }
@@ -890,7 +1145,7 @@
                         '<a class="btn btn-sm btn-ghost" href="#/courses/' + c.id + '">Открыть →</a>' +
                         "</div></div>";
                 }).join("") + "</div>"
-                : '<div class="card">' + emptyState("❐", "Курсов пока нет",
+                : '<div class="card">' + emptyState("courses", "Курсов пока нет",
                     isTeacher() ? "Создайте первый курс кнопкой выше." : "Введите код приглашения, чтобы присоединиться.") + "</div>");
 
             var ef = $("#enroll-form");
@@ -905,7 +1160,7 @@
     }
 
     /* ------------------------------------------------------ Course Details */
-    route("/courses/:id", function (view, params) {
+    route("/courses/:id", function (view, params, query) {
         setTopbar("Курс", "Детали курса");
         var host = el('<div id="course-detail"></div>');
         view.appendChild(host);
@@ -922,6 +1177,7 @@
             var materials = (results[2].ok && results[2].data) || [];
             var courseAssignments = allAssignments.filter(function (a) { return a.courseId === params.id; });
 
+            var tab = query.tab || "files";
             var header =
                 '<div class="breadcrumbs crumbs"><a href="#/courses">Курсы</a><span class="sep">/</span><span>' + esc(course.title) + "</span></div>" +
                 '<div class="hero mb-2">' +
@@ -931,66 +1187,95 @@
                 '<div class="row gap-sm">' +
                 '<span class="chip mono">Код: ' + esc(course.inviteCode) + "</span>" +
                 (course.enrolled ? '<span class="badge badge-approved"><span class="dot"></span>Записаны</span>' : "") +
-                "</div></div>" +
-                '<div class="row wrap gap-sm mt-2">' +
-                '<a class="btn btn-sm btn-ghost" href="#/assignments">Все задания</a>' +
-                (isTeacher() ? '<button class="btn btn-sm btn-accent" id="manage-course">Редактировать</button>' +
-                    '<button class="btn btn-sm btn-ghost" id="upload-material">Загрузить материал</button>' +
-                    '<a class="btn btn-sm btn-ghost" href="#/gradebook?course=' + params.id + '">Журнал</a>' : "") +
                 "</div></div>";
 
-            var assignBlock = card("Задания курса", courseAssignments.length
-                ? '<div class="table-wrap"><table><thead><tr><th>Задание</th><th>Статус</th><th>Дедлайн</th><th>Баллы</th></tr></thead><tbody>' +
-                  courseAssignments.map(function (a) {
-                      return "<tr><td><a href=\"#/assignments/" + a.id + '"><b>' + esc(a.title) + "</b></a>" +
-                          '<div class="small muted mono">' + esc(a.businessKey) + "</div></td>" +
-                          "<td>" + statusBadge(a.status) + "</td><td>" + fmtDate(a.deadline) + "</td><td>" + (a.maxPoints || "—") + "</td></tr>";
-                  }).join("") + "</tbody></table></div>"
-                : emptyState("✎", "Нет заданий", "В этом курсе пока нет заданий."), null);
+            var tabs = [
+                { id: "files", label: state.locale === "en" ? "Files" : "Файлы" },
+                { id: "assignments", label: state.locale === "en" ? "Assignments" : "Задания" },
+                { id: "grades", label: state.locale === "en" ? "Grades" : "Оценки" }
+            ];
+            if (tabs.every(function (t) { return t.id !== tab; })) tab = "files";
 
-            var matBlock = card("Материалы", materials.length
-                ? materials.map(function (m) {
-                    return '<div class="list-row"><span class="ico" style="font-size:18px">📄</span>' +
-                        '<div class="grow"><div style="font-weight:600">' + esc(m.fileName) + "</div>" +
-                        '<div class="small muted">' + (m.sizeBytes ? Math.round(m.sizeBytes / 1024) + " КБ · " : "") + fmtDateTime(m.uploadedAt) + "</div></div></div>";
-                }).join("")
-                : emptyState("📁", "Материалов нет", "Преподаватель может загрузить файлы курса."), null);
+            var tabBar = '<div class="course-tabs" role="tablist">' + tabs.map(function (t) {
+                return '<button class="course-tab' + (tab === t.id ? " active" : "") + '" role="tab" data-course-tab="' + t.id + '">' + t.label + "</button>";
+            }).join("") + "</div>";
 
-            host.innerHTML = header + '<div class="grid cols-2">' + assignBlock + matBlock + "</div>";
+            host.innerHTML = header + tabBar + '<div id="course-tab-body"></div>';
+            var tabBody = $("#course-tab-body");
 
-            if (isTeacher()) {
-                $("#manage-course").addEventListener("click", function () {
-                    formDialog({
-                        title: "Редактировать курс", ok: "Сохранить",
-                        fields: [
-                            { name: "title", label: "Название", value: course.title },
-                            { name: "description", label: "Описание", type: "textarea", value: course.description || "" }
-                        ]
-                    }).then(function (d) {
-                        if (!d) return;
-                        api("PUT", "/api/v1/courses/" + params.id, { title: d.title, description: d.description || null })
-                            .then(function (r) { if (r.ok) { toastOk("Курс обновлён"); render(); } else handleError(r, "Ошибка"); });
-                    });
-                });
-                $("#upload-material").addEventListener("click", function () {
-                    var inp = document.createElement("input");
-                    inp.type = "file";
-                    inp.addEventListener("change", function () {
-                        if (!inp.files.length) return;
-                        var fd = new FormData(); fd.append("file", inp.files[0]);
-                        api("POST", "/api/v1/courses/" + params.id + "/materials", fd).then(function (r) {
-                            if (r.ok) { toastOk("Материал загружен", inp.files[0].name); render(); }
-                            else handleError(r, "Не удалось загрузить");
+            $$("[data-course-tab]", host).forEach(function (b) {
+                b.addEventListener("click", function () { navigate("/courses/" + params.id + "?tab=" + b.dataset.courseTab); });
+            });
+
+            if (tab === "files") {
+                var fileActions = isTeacher()
+                    ? '<button class="btn btn-sm btn-primary" id="upload-material">' + (state.locale === "en" ? "Upload file" : "Загрузить файл") + "</button>" +
+                      '<button class="btn btn-sm btn-ghost" id="manage-course">' + (state.locale === "en" ? "Edit course" : "Редактировать") + "</button>"
+                    : "";
+                tabBody.innerHTML = card(state.locale === "en" ? "Course files" : "Файлы курса", materials.length
+                    ? materials.map(function (m) {
+                        return '<div class="list-row"><span class="ico">' + icon("document") + '</span>' +
+                            '<div class="grow"><div style="font-weight:600">' + esc(m.fileName) + "</div>" +
+                            '<div class="small muted">' + (m.sizeBytes ? Math.round(m.sizeBytes / 1024) + " KB · " : "") + fmtDateTime(m.uploadedAt) + "</div></div></div>";
+                    }).join("")
+                    : emptyState("folder", state.locale === "en" ? "No files" : "Материалов нет", state.locale === "en" ? "No course files have been uploaded." : "Преподаватель может загрузить файлы курса."),
+                    fileActions);
+
+                if (isTeacher()) {
+                    $("#manage-course").addEventListener("click", function () {
+                        formDialog({
+                            title: state.locale === "en" ? "Edit course" : "Редактировать курс",
+                            ok: state.locale === "en" ? "Save" : "Сохранить",
+                            fields: [
+                                { name: "title", label: state.locale === "en" ? "Title" : "Название", value: course.title },
+                                { name: "description", label: state.locale === "en" ? "Description" : "Описание", type: "textarea", value: course.description || "" }
+                            ]
+                        }).then(function (d) {
+                            if (!d) return;
+                            api("PUT", "/api/v1/courses/" + params.id, { title: d.title, description: d.description || null })
+                                .then(function (r) { if (r.ok) { toastOk("Курс обновлён"); render(); } else handleError(r, "Ошибка"); });
                         });
                     });
-                    inp.click();
-                });
+                    $("#upload-material").addEventListener("click", function () {
+                        var inp = document.createElement("input");
+                        inp.type = "file";
+                        inp.addEventListener("change", function () {
+                            if (!inp.files.length) return;
+                            var fd = new FormData(); fd.append("file", inp.files[0]);
+                            api("POST", "/api/v1/courses/" + params.id + "/materials", fd).then(function (r) {
+                                if (r.ok) { toastOk("Материал загружен", inp.files[0].name); render(); }
+                                else handleError(r, "Не удалось загрузить");
+                            });
+                        });
+                        inp.click();
+                    });
+                }
+            } else if (tab === "assignments") {
+                tabBody.innerHTML = card(state.locale === "en" ? "Course assignments" : "Задания курса", courseAssignments.length
+                    ? '<div class="table-wrap"><table><thead><tr><th>' + (state.locale === "en" ? "Assignment" : "Задание") + "</th><th>" + (state.locale === "en" ? "Status" : "Статус") + "</th><th>" + (state.locale === "en" ? "Deadline" : "Дедлайн") + "</th><th>" + (state.locale === "en" ? "Points" : "Баллы") + "</th></tr></thead><tbody>" +
+                      courseAssignments.map(function (a) {
+                          return "<tr><td><a href=\"#/assignments/" + a.id + '"><b>' + esc(a.title) + "</b></a>" +
+                              '<div class="small muted mono">' + esc(a.businessKey) + "</div></td>" +
+                              "<td>" + statusBadge(a.status) + "</td><td>" + fmtDate(a.deadline) + "</td><td>" + (a.maxPoints || "—") + "</td></tr>";
+                      }).join("") + "</tbody></table></div>"
+                    : emptyState("assignments", state.locale === "en" ? "No assignments" : "Нет заданий", state.locale === "en" ? "There are no assignments in this course." : "В этом курсе пока нет заданий."));
+            } else {
+                if (isTeacher()) {
+                    loadGradebook(params.id, tabBody);
+                } else {
+                    tabBody.innerHTML = card(state.locale === "en" ? "Grades" : "Оценки", courseAssignments.length
+                        ? '<div class="table-wrap"><table><thead><tr><th>' + (state.locale === "en" ? "Assignment" : "Задание") + "</th><th>" + (state.locale === "en" ? "Status" : "Статус") + "</th></tr></thead><tbody>" +
+                          courseAssignments.map(function (a) {
+                              return "<tr><td><a href=\"#/submissions/" + a.id + '"><b>' + esc(a.title) + "</b></a></td><td>" + statusBadge(a.status) + "</td></tr>";
+                          }).join("") + "</tbody></table></div>"
+                        : emptyState("gradebook", state.locale === "en" ? "No grades" : "Оценок нет", state.locale === "en" ? "Grades will appear after review." : "Оценки появятся после проверки."));
+                }
             }
         });
     });
 
     function renderNotFoundInline(host, msg) {
-        host.innerHTML = '<div class="card">' + emptyState("🔍", msg || "Не найдено", "",
+        host.innerHTML = '<div class="card">' + emptyState("search", msg || "Не найдено", "",
             '<a class="btn btn-primary" href="#/dashboard">На главную</a>') + "</div>";
     }
 
@@ -1044,7 +1329,7 @@
             state.__courses = cMap;
 
             if (!list.length) {
-                host.innerHTML = '<div class="card">' + emptyState("✎", "Заданий нет",
+                host.innerHTML = '<div class="card">' + emptyState("assignments", "Заданий нет",
                     isTeacher() ? "Создайте первое задание." : "Пока заданий нет.", isTeacher() ? "" : "") + "</div>";
                 return;
             }
@@ -1122,7 +1407,7 @@
                           subs.map(function (s) {
                               return "<tr><td>" + fmtDateTime(s.submittedAt) + "</td><td>" + esc((s.textAnswer || "").slice(0, 100)) + "</td><td>" + esc(s.fileName || "—") + "</td></tr>";
                           }).join("") + "</tbody></table></div>"
-                        : emptyState("📝", "Вы ещё не сдавали", "Отправьте решение до дедлайна.");
+                        : emptyState("submissions", "Вы ещё не сдавали", "Отправьте решение до дедлайна.");
                     extra.innerHTML = card("Мои сдачи", mine);
                 });
             } else if (isTeacher()) {
@@ -1135,13 +1420,13 @@
                                   "<td>" + esc((s.textAnswer || "").slice(0, 80)) + "</td><td>" + esc(s.fileName || "—") + "</td>" +
                                   '<td><a class="btn btn-sm btn-accent" href="#/grading?assignment=' + a.id + '&submission=' + s.id + '">Оценить</a></td></tr>';
                           }).join("") + "</tbody></table></div>"
-                        : emptyState("🕳", "Работ пока нет", "Студенты ещё не сдали это задание.");
+                        : emptyState("inbox", "Работ пока нет", "Студенты ещё не сдали это задание.");
                     extra.innerHTML = card("Все сдачи (" + subs.length + ")", body,
                         '<a class="btn btn-sm btn-primary" href="#/grading?assignment=' + a.id + '">К проверке</a>');
 
                     var approveBtn = a.status === "CHECKED"
                         ? '<div class="card mt-2"><div class="row between wrap"><div><b>Задание проверено</b><div class="small muted">Можно финально принять.</div></div>' +
-                          '<button class="btn btn-ok" id="approve-btn">✓ Принять задание</button></div></div>' : "";
+                          '<button class="btn btn-ok" id="approve-btn">' + icon("review") + ' Принять задание</button></div></div>' : "";
                     if (approveBtn) {
                         extra.innerHTML += approveBtn;
                         $("#approve-btn").addEventListener("click", function () {
@@ -1170,7 +1455,7 @@
                       return "<tr><td>" + fmtDateTime(s.submittedAt) + "</td><td>" + esc(s.textAnswer || "—") + "</td><td>" + esc(s.fileName || "—") + "</td>" +
                           "<td>" + feedbackCell(params.assignmentId, s.id) + "</td></tr>";
                   }).join("") + "</tbody></table></div>"
-                : emptyState("📭", "Сдач нет", "Вы ещё не отправляли решение.");
+                : emptyState("inbox", "Сдач нет", "Вы ещё не отправляли решение.");
             host.innerHTML =
                 '<div class="crumbs"><a href="#/assignments/' + params.assignmentId + '">Задание</a><span class="sep">/</span><span>Сдачи</span></div>' +
                 '<div class="hero mb-2"><h1>История сдач</h1><p class="small">Все ваши попытки по заданию.</p></div>' +
@@ -1264,7 +1549,7 @@
         api("GET", "/api/v1/assignments").then(function (res) {
             var assignments = (res.ok && res.data) || [];
             if (!assignments.length) {
-                host.innerHTML = '<div class="card">' + emptyState("✎", "Нет заданий", "Сначала создайте задание.") + "</div>";
+                host.innerHTML = '<div class="card">' + emptyState("assignments", "Нет заданий", "Сначала создайте задание.") + "</div>";
                 return;
             }
             var selected = query.assignment || (assignments[0] && assignments[0].id);
@@ -1294,7 +1579,7 @@
             var assignment = results[1].ok ? results[1].data : null;
 
             if (!subs.length) {
-                host.innerHTML = '<div class="card">' + emptyState("🕳", "Сдач нет", "Пока никто не сдал это задание.") + "</div>";
+                host.innerHTML = '<div class="card">' + emptyState("inbox", "Сдач нет", "Пока никто не сдал это задание.") + "</div>";
                 return;
             }
 
@@ -1383,7 +1668,7 @@
         api("GET", "/api/v1/courses").then(function (res) {
             var courses = (res.ok && res.data) || [];
             if (!courses.length) {
-                host.innerHTML = '<div class="card">' + emptyState("▦", "Нет курсов", "Создайте курс, чтобы вести журнал.") + "</div>";
+                host.innerHTML = '<div class="card">' + emptyState("gradebook", "Нет курсов", "Создайте курс, чтобы вести журнал.") + "</div>";
                 return;
             }
             var selected = query.course || (courses[0] && courses[0].id);
@@ -1415,7 +1700,7 @@
             var gb = res.data || { rows: [] };
             var rows = gb.rows || [];
             if (!rows.length) {
-                host.innerHTML = '<div class="card">' + emptyState("▦", "В курсе нет студентов", "Добавьте студентов на странице курса.") + "</div>";
+                host.innerHTML = '<div class="card">' + emptyState("gradebook", "В курсе нет студентов", "Добавьте студентов на странице курса.") + "</div>";
                 return;
             }
             // collect assignment columns
@@ -1463,7 +1748,7 @@
                 var list = res.data || [];
                 state.notifications = list;
                 renderShell();
-                if (!list.length) { host.innerHTML = '<div class="card">' + emptyState("🔔", "Уведомлений нет", "Вы в курсе всех событий.") + "</div>"; return; }
+                if (!list.length) { host.innerHTML = '<div class="card">' + emptyState("notifications", "Уведомлений нет", "Вы в курсе всех событий.") + "</div>"; return; }
                 host.innerHTML = '<div class="card">' + list.map(function (n) {
                     return '<div class="list-row">' + (n.read ? '<span style="width:9px"></span>' : '<span class="dot-new"></span>') +
                         '<div class="grow"><div style="font-weight:' + (n.read ? "400" : "600") + '">' + esc(n.message) + "</div>" +
@@ -1651,7 +1936,7 @@
         api("GET", "/api/v1/admin/courses").then(function (res) {
             if (!res.ok) { handleError(res, "Недоступно"); host.innerHTML = ""; return; }
             var courses = res.data || [];
-            if (!courses.length) { host.innerHTML = '<div class="card">' + emptyState("❐", "Курсов нет", "На платформе ещё нет курсов.") + "</div>"; return; }
+            if (!courses.length) { host.innerHTML = '<div class="card">' + emptyState("courses", "Курсов нет", "На платформе ещё нет курсов.") + "</div>"; return; }
             var table = '<div class="table-wrap"><table><thead><tr><th>Курс</th><th>Описание</th><th>Код</th><th>Создан</th><th></th></tr></thead><tbody>' +
                 courses.map(function (c) {
                     return "<tr><td><b>" + esc(c.title) + "</b></td><td class=\"small muted\">" + esc((c.description || "").slice(0, 60)) + "</td>" +
@@ -1678,11 +1963,11 @@
             if (!res.ok) { handleError(res, "Недоступно"); host.innerHTML = ""; return; }
             var s = res.data || {};
             var items = [
-                ["Всего пользователей", s.totalUsers, "👥"], ["Студенты", s.students, "🎓"],
-                ["Преподаватели", s.teachers, "👨‍🏫"], ["Администраторы", s.admins, "★"],
-                ["Заблокированы", s.blockedUsers, "⛔"], ["Курсы", s.totalCourses, "❐"],
-                ["Задания", s.totalAssignments, "✎"], ["Записи на курсы", s.totalEnrollments, "📝"],
-                ["Сдачи", s.totalSubmissions, "☑"], ["Уведомления", s.totalNotifications, "◔"]
+                ["Всего пользователей", s.totalUsers, "profile"], ["Студенты", s.students, "profile"],
+                ["Преподаватели", s.teachers, "teacher"], ["Администраторы", s.admins, "admin"],
+                ["Заблокированы", s.blockedUsers, "blocked"], ["Курсы", s.totalCourses, "courses"],
+                ["Задания", s.totalAssignments, "assignments"], ["Записи на курсы", s.totalEnrollments, "courses"],
+                ["Сдачи", s.totalSubmissions, "submissions"], ["Уведомления", s.totalNotifications, "notifications"]
             ];
             host.innerHTML = '<div class="grid cols-4">' + items.map(function (i) { return statCard(i[0], i[1] || 0, i[2]); }).join("") + "</div>";
         });
@@ -1701,7 +1986,7 @@
                         '<div class="grow"><div style="font-size:13px">' + esc(e.message) + "</div>" +
                         '<div class="small muted">' + fmtDateTime(e.timestamp) + " · " + esc(e.logger) + "</div></div></div>";
                 }).join("")
-                : emptyState("📜", "Логов нет", "Нет записей.");
+                : emptyState("logs", "Логов нет", "Нет записей.");
             host.innerHTML = '<div class="card"><div class="card-head"><h2>Системные логи</h2>' +
                 '<div class="spacer"></div><button class="btn btn-sm btn-ghost" id="reload-logs">Обновить</button></div>' + body + "</div>";
             $("#reload-logs").addEventListener("click", function () { renderAdminLogs(host); });
