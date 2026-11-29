@@ -113,6 +113,23 @@ A duplicate `business_key` becomes `DuplicateAssignment` (unchecked, in `domain`
 
 API: `POST /api/v1/assignments`, `GET /api/v1/assignments/{id}`.
 
+## Docker Compose
+
+Copy `.env.example` to `.env` and set local credentials, then start the services:
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build -d
+docker compose ps
+```
+
+The app is available at `http://localhost:8080`, Mailpit's web interface at
+`http://localhost:8025`, and its SMTP port at `localhost:1025`. PostgreSQL data
+and uploaded files are stored in the `pgdata` and `uploads` named volumes and
+survive `docker compose down`; `docker compose down -v` removes both volumes.
+The app runs as a non-root user and its health status is reported by
+`docker compose ps`.
+
 # Student features
 
 The **STUDENT** role can do everything below (all endpoints are under `/api/v1` and require a
