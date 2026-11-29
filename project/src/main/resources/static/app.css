@@ -85,15 +85,16 @@ h1, h2, h3, h4 { margin: 0; font-weight: 700; letter-spacing: -0.01em; color: va
 code, .mono { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace; font-size: .86em; }
 
 .app-shell {
-    display: grid;
-    grid-template-columns: 268px 1fr;
+    display: block;
     min-height: 100vh;
 }
 
 .sidebar {
-    position: sticky;
-    top: 0;
-    align-self: start;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 120;
+    width: 268px;
+    max-width: calc(100vw - 40px);
     height: 100vh;
     padding: 22px 16px;
     display: flex;
@@ -103,7 +104,19 @@ code, .mono { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospa
     backdrop-filter: blur(18px);
     border-right: 1px solid var(--glass-border);
     overflow-y: auto;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform .28s var(--ease), visibility 0s linear .28s;
 }
+
+.sidebar.open {
+    transform: none;
+    visibility: visible;
+    box-shadow: var(--shadow);
+    transition: transform .28s var(--ease), visibility 0s;
+}
+
+.sidebar[hidden], .topbar[hidden] { display: none; }
 
 .brand {
     display: flex;
@@ -188,6 +201,19 @@ code, .mono { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospa
 .topbar-title { font-size: 17px; font-weight: 600; color: var(--text); }
 .topbar-sub { color: var(--text-muted); font-size: 12.5px; }
 .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+.brand-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+}
+.brand-toggle .brand-logo { width: 38px; height: 38px; }
+.brand-toggle .brand-text { font-size: 15px; font-weight: 700; }
 
 .view {
     padding: clamp(18px, 4vw, 44px);
@@ -642,14 +668,10 @@ tbody tr:hover { background: rgba(139, 92, 246, 0.06); }
 .notfound h2 { font-size: 24px; margin-top: 8px; }
 .notfound p { color: var(--text-muted); margin: 10px auto 24px; max-width: 420px; }
 
-body.auth-mode .app-shell { grid-template-columns: 1fr; }
 body.auth-mode .main-column { min-height: 100vh; }
 body.auth-mode .view { padding: 0; max-width: none; }
 
-.mobile-toggle { display: none; }
-
 @media (max-width: 900px) {
-    .app-shell { grid-template-columns: 1fr; }
     .dashboard-layout { grid-template-columns: 1fr; }
     .dashboard-notifications {
         position: static;
@@ -658,15 +680,9 @@ body.auth-mode .view { padding: 0; max-width: none; }
         padding-left: 0;
         padding-top: 18px;
     }
-    .sidebar {
-        position: fixed; inset: 0 auto 0 0; z-index: 120;
-        width: 280px; transform: translateX(-100%);
-        transition: transform .28s var(--ease);
-    }
-    .sidebar.open { transform: none; box-shadow: var(--shadow); }
-    .mobile-toggle { display: inline-flex; }
-    .sidebar-backdrop { position: fixed; inset: 0; z-index: 110; background: rgba(46, 30, 80, 0.35); }
 }
+
+.sidebar-backdrop { position: fixed; inset: 0; z-index: 110; background: rgba(46, 30, 80, 0.35); }
 
 @media (max-width: 560px) {
     .view { padding: 16px; }

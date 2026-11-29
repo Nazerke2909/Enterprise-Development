@@ -331,6 +331,8 @@
         "Недоступно": "Unavailable",
         "Ошибка": "Error",
         "Меню": "Menu",
+        "Открыть меню": "Open menu",
+        "Закрыть меню": "Close menu",
         "Закрыть": "Close",
         "Действия": "Actions"
     };
@@ -743,19 +745,22 @@
             "</div></div>" +
             '<button class="btn btn-ghost btn-block mt-2" id="sb-logout">Выйти</button>' +
             "</div>";
+        $("#sidebar").setAttribute("aria-hidden", "true");
+        $("#sidebar").setAttribute("inert", "");
 
         $("#sb-logout").addEventListener("click", function () { logout(); });
 
         $("#topbar").innerHTML =
-            '<button class="btn btn-ghost btn-icon mobile-toggle" id="mobile-toggle" aria-label="Меню">' + icon("menu") + "</button>" +
-            '<div><div class="topbar-title" id="tb-title">Дашборд</div>' +
-            '<div class="topbar-sub" id="tb-sub"></div></div>' +
+            '<button class="brand-toggle" id="brand-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" title="Открыть меню">' +
+            '<span class="brand-logo brand-logo-q">Q</span><span class="brand-text">Quanta</span></button>' +
             '<div class="topbar-actions">' +
             '<a class="btn btn-ghost btn-icon" href="#/notifications" aria-label="Уведомления">' + icon("notifications") + "</a>" +
             '<div class="avatar sm" title="' + esc(meName()) + '">' + esc(initials(meName())) + "</div>" +
             "</div>";
 
-        $("#mobile-toggle").addEventListener("click", openMobileNav);
+        $("#brand-toggle").addEventListener("click", toggleMobileNav);
+        applyLocale($("#sidebar"));
+        applyLocale($("#topbar"));
     }
 
     function setTopbar(title, sub) {
@@ -769,15 +774,40 @@
         var sb = $("#sidebar");
         if (!sb) return;
         sb.classList.add("open");
+        sb.removeAttribute("inert");
+        sb.setAttribute("aria-hidden", "false");
+        var toggle = $("#brand-toggle");
+        if (toggle) {
+            toggle.setAttribute("aria-expanded", "true");
+            toggle.setAttribute("aria-label", "Закрыть меню");
+            toggle.setAttribute("title", "Закрыть меню");
+            applyLocale(toggle);
+        }
         var backdrop = el('<div class="sidebar-backdrop"></div>');
         backdrop.addEventListener("click", closeMobileNav);
         document.body.appendChild(backdrop);
     }
     function closeMobileNav() {
         var sb = $("#sidebar");
-        if (sb) sb.classList.remove("open");
+        if (sb) {
+            sb.classList.remove("open");
+            sb.setAttribute("aria-hidden", "true");
+            sb.setAttribute("inert", "");
+        }
+        var toggle = $("#brand-toggle");
+        if (toggle) {
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.setAttribute("aria-label", "Открыть меню");
+            toggle.setAttribute("title", "Открыть меню");
+            applyLocale(toggle);
+        }
         var b = $(".sidebar-backdrop");
         if (b) b.remove();
+    }
+    function toggleMobileNav() {
+        var sb = $("#sidebar");
+        if (sb && sb.classList.contains("open")) closeMobileNav();
+        else openMobileNav();
     }
 
     /* ---------------------------------------------------- shared helpers */
@@ -1053,6 +1083,7 @@
                 '<a class="btn btn-sm btn-ghost" href="#/notifications">' + (state.locale === "en" ? "View all" : "Все") + "</a></div>" +
                 recent +
                 "</aside></div>";
+            applyLocale(host);
         });
     }
 
