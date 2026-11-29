@@ -34,7 +34,7 @@ management:
       enabled: true
 info:
   app:
-    name: Homework Control
+    name: Quanta
 app:
   cli:
     enabled: false

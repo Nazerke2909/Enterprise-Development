@@ -339,7 +339,7 @@ Roles: **STUDENT** (junior) and **TEACHER** (senior). Locked action: **approve**
 
 How it works
 - `POST /api/v1/auth/login` checks a BCrypt password and returns `accessToken`, `tokenType` (`Bearer`), `expiresIn` (`900`).
-- Token: HS256, issuer `homework-control`, lifetime 15 minutes, `roles` claim without the `ROLE_` prefix.
+- Token: HS256, issuer `quanta`, lifetime 15 minutes, `roles` claim without the `ROLE_` prefix.
 - Bad username and bad password give the same 401: `UNAUTHENTICATED` / `bad username or password`.
 - Missing or bad token: 401 `valid token required`. Wrong role: 403 `FORBIDDEN` / `not allowed for your role`.
   Error body is always `code`, `message`, `correlationId`.

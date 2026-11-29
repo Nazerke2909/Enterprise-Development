@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         ApiExceptionHandler.class, SecurityConfig.class})
 @TestPropertySource(properties = {
         "app.jwt.secret=" + TestTokens.SECRET,
-        "app.jwt.issuer=homework-control"})
+        "app.jwt.issuer=quanta"})
 class SecurityRulesTest {
     private static final String URL = "/api/v1/assignments";
 

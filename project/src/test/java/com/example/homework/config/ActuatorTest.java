@@ -34,7 +34,7 @@ class ActuatorTest {
     void infoCarriesTheProductName() throws Exception {
         mvc.perform(get("/actuator/info").with(TestTokens.student()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.app.name").value("Homework Control"));
+                .andExpect(jsonPath("$.app.name").value("Quanta"));
     }
 
     @Test

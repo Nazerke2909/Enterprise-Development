@@ -29,10 +29,10 @@ management:
       enabled: true
 info:
   app:
-    name: Homework Control
+    name: Quanta
 app:
   cli:
     enabled: false
   jwt:
-    issuer: homework-control
+    issuer: quanta
     ttl: 15m

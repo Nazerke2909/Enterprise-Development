@@ -38,7 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ContextConfiguration(classes = {AssignmentController.class, ApiExceptionHandler.class, SecurityConfig.class})
 @TestPropertySource(properties = {
         "app.jwt.secret=" + TestTokens.SECRET,
-        "app.jwt.issuer=homework-control"})
+        "app.jwt.issuer=quanta"})
 class AssignmentControllerTest {
     private static final String URL = "/api/v1/assignments";
 

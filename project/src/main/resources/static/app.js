@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Homework Control — SPA
+   Quanta — SPA
    Hash-based router, JWT auth (in-memory/sessionStorage token), all pages.
    ========================================================================== */
 (function () {
@@ -13,10 +13,118 @@
         token: sessionStorage.getItem(TOKEN_KEY) || null,
         me: safeParse(sessionStorage.getItem(ME_KEY)),
         profile: safeParse(localStorage.getItem("hc.profile")) || { displayName: "" },
-        notifications: []
+        notifications: [],
+        locale: localStorage.getItem("hc.locale") === "en" ? "en" : "ru"
     };
 
     function safeParse(s) { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+
+    var translations = {
+        "Основное": "Main",
+        "Дашборд": "Dashboard",
+        "Курсы": "Courses",
+        "Задания": "Assignments",
+        "Преподавание": "Teaching",
+        "Проверка работ": "Assignment review",
+        "Журнал оценок": "Gradebook",
+        "Аккаунт": "Account",
+        "Уведомления": "Notifications",
+        "Профиль": "Profile",
+        "Настройки": "Settings",
+        "Администрирование": "Administration",
+        "Панель админа": "Admin panel",
+        "Администратор": "Administrator",
+        "Преподаватель": "Teacher",
+        "Студент": "Student",
+        "Выйти": "Log out",
+        "Вход": "Sign in",
+        "Регистрация": "Sign up",
+        "Страница не найдена": "Page not found",
+        "Возможно, ссылка устарела или вы ввели неверный адрес.": "The link may be outdated or the address may be incorrect.",
+        "На главную": "Home",
+        "Ко входу": "To sign in",
+        "Доступ запрещён": "Access denied",
+        "У вас нет прав для просмотра этой страницы.": "You do not have permission to view this page.",
+        "Ошибка при отрисовке страницы.": "Error rendering the page.",
+        "Назначено": "Assigned",
+        "Сдано": "Submitted",
+        "Проверено": "Reviewed",
+        "Принято": "Approved",
+        "Обзор": "Overview",
+        "Привет": "Hello",
+        "Здесь ваши курсы, задания и последние уведомления.": "Here are your courses, assignments, and latest notifications.",
+        "Управляйте курсами, заданиями и проверкой работ.": "Manage courses, assignments, and assignment review.",
+        "Полный контроль над платформой Quanta.": "Full control over the Quanta platform.",
+        "Параметры приложения": "Application settings",
+        "Управление сессией и параметрами интерфейса.": "Manage your session and interface settings.",
+        "Сессия": "Session",
+        "Текущий пользователь": "Current user",
+        "Выйти из аккаунта": "Log out",
+        "Обновить данные": "Refresh data",
+        "Токен хранится в рамках вкладки (sessionStorage). После закрытия вкладки потребуется повторный вход.": "The token is stored for this browser tab (sessionStorage). Signing in again is required after closing the tab.",
+        "Внешний вид": "Appearance",
+        "Тема": "Theme",
+        "Тёмно-фиолетовая (фиксирована)": "Dark violet (fixed)",
+        "Сайт использует тёмно-фиолетовую палитру с полупрозрачными кнопками.": "The site uses a dark-violet palette with translucent controls.",
+        "Язык интерфейса": "Interface language",
+        "Русский": "Russian",
+        "Английский": "English",
+        "Выбор языка сохраняется в этом браузере.": "The language choice is saved in this browser.",
+        "Сохранить": "Save",
+        "Сохранено": "Saved",
+        "Язык интерфейса изменён.": "The interface language has been changed.",
+        "Отмена": "Cancel",
+        "Удалить": "Delete",
+        "Редактировать": "Edit",
+        "Создать": "Create",
+        "Добавить": "Add",
+        "Закрыть": "Close",
+        "Поиск": "Search",
+        "Фильтр": "Filter",
+        "Все": "All",
+        "Статус": "Status",
+        "Название": "Title",
+        "Описание": "Description",
+        "Срок сдачи": "Deadline",
+        "Действия": "Actions",
+        "Нет данных": "No data",
+        "Загрузить": "Upload",
+        "Загрузка": "Loading",
+        "Обновлено": "Refreshed",
+        "Не удалось": "Failed",
+        "гость": "guest",
+        "да": "yes",
+        "нет": "no"
+    };
+
+    function translatedText(text) {
+        if (state.locale === "ru") {
+            var ru = {};
+            for (var key in translations) ru[translations[key]] = key;
+            return ru[text] || text;
+        }
+        return translations[text] || text;
+    }
+
+    function applyLocale(root) {
+        root = root || document.body;
+        document.documentElement.lang = state.locale;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+        var nodes = [];
+        var node;
+        while ((node = walker.nextNode())) nodes.push(node);
+        nodes.forEach(function (item) {
+            if (item.nodeType === 3) {
+                item.nodeValue = translatedText(item.nodeValue);
+            } else {
+                ["placeholder", "title", "aria-label"].forEach(function (attribute) {
+                    if (item.hasAttribute(attribute)) {
+                        item.setAttribute(attribute, translatedText(item.getAttribute(attribute)));
+                    }
+                });
+            }
+        });
+    }
 
     /* --------------------------------------------------------- utilities */
     function $(sel, root) { return (root || document).querySelector(sel); }
@@ -51,13 +159,13 @@
         if (!iso) return "—";
         var d = new Date(iso);
         if (isNaN(d)) return esc(iso);
-        return d.toLocaleDateString("ru-RU", { day: "2-digit", month: "short", year: "numeric" });
+        return d.toLocaleDateString(state.locale === "en" ? "en-US" : "ru-RU", { day: "2-digit", month: "short", year: "numeric" });
     }
     function fmtDateTime(iso) {
         if (!iso) return "—";
         var d = new Date(iso);
         if (isNaN(d)) return esc(iso);
-        return d.toLocaleString("ru-RU", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+        return d.toLocaleString(state.locale === "en" ? "en-US" : "ru-RU", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
     }
     function relative(iso) {
         if (!iso) return "";
@@ -65,6 +173,11 @@
         var diff = d - Date.now();
         var abs = Math.abs(diff);
         var day = 86400000;
+        if (state.locale === "en") {
+            if (abs < 3600000) return Math.round(abs / 60000) + " min " + (diff < 0 ? "ago" : "ahead");
+            if (abs < day) return Math.round(abs / 3600000) + " h " + (diff < 0 ? "ago" : "ahead");
+            return Math.round(abs / day) + " d " + (diff < 0 ? "ago" : "ahead");
+        }
         if (abs < 3600000) return Math.round(abs / 60000) + " мин " + (diff < 0 ? "назад" : "вперёд");
         if (abs < day) return Math.round(abs / 3600000) + " ч " + (diff < 0 ? "назад" : "вперёд");
         return Math.round(abs / day) + " дн " + (diff < 0 ? "назад" : "вперёд");
@@ -85,7 +198,7 @@
     function isAdmin() { return roleOf() === "ADMIN"; }
     function isTeacher() { var r = roleOf(); return r === "TEACHER" || r === "ADMIN"; }
     function isStudent() { return roleOf() === "STUDENT"; }
-    function meName() { return (state.me && state.me.username) || state.profile.displayName || "гость"; }
+    function meName() { return (state.me && state.me.username) || state.profile.displayName || (state.locale === "en" ? "guest" : "гость"); }
 
     /* ------------------------------------------------------------- toasts */
     function toast(title, msg, kind) {
@@ -274,6 +387,7 @@
             console.error(e);
             view.innerHTML = '<div class="card"><p>Ошибка при отрисовке страницы.</p></div>';
         }
+        applyLocale(document.body);
         window.scrollTo(0, 0);
     }
 
@@ -281,7 +395,7 @@
         var view = $("#view");
         if (state.token) { $("#sidebar").hidden = false; $("#topbar").hidden = false; document.body.classList.remove("auth-mode"); }
         else { $("#sidebar").hidden = true; $("#topbar").hidden = true; document.body.classList.add("auth-mode"); }
-        document.title = "404 — Homework Control";
+        document.title = (state.locale === "en" ? "404 — Quanta" : "404 — Quanta");
         view.innerHTML =
             '<div class="notfound"><div>' +
             '<div class="code">404</div>' +
@@ -290,6 +404,7 @@
             '<a class="btn btn-primary" href="#/' + (state.token ? "dashboard" : "login") + '">' +
             (state.token ? "На главную" : "Ко входу") + '</a>' +
             '</div></div>';
+        applyLocale(document.body);
     }
 
     /* -------------------------------------------------------- app shell */
@@ -337,7 +452,7 @@
         $("#sidebar").innerHTML =
             '<div class="brand">' +
             '<div class="brand-logo">✦</div>' +
-            '<div class="brand-text"><b>Homework Control</b><span>кабинет</span></div>' +
+            '<div class="brand-text"><b>Quanta</b><span>кабинет</span></div>' +
             "</div>" +
             navHtml +
             '<div class="sidebar-footer">' +
@@ -370,7 +485,7 @@
         var t = $("#tb-title"), s = $("#tb-sub");
         if (t) t.textContent = title || "";
         if (s) s.textContent = sub || "";
-        document.title = (title ? title + " — " : "") + "Homework Control";
+        document.title = (title ? translatedText(title) + " — " : "") + "Quanta";
     }
 
     function openMobileNav() {
@@ -527,7 +642,7 @@
 
     /* ------------------------------------------------------ Login / Register */
     route("/login", function (view) {
-        document.title = "Вход — Homework Control";
+        document.title = (state.locale === "en" ? "Sign in" : "Вход") + " — Quanta";
         view.innerHTML =
             '<div class="auth-wrap"><div class="auth-card">' +
             '<div class="auth-brand"><div class="brand-logo">✦</div>' +
@@ -578,7 +693,7 @@
     });
 
     route("/register", function (view) {
-        document.title = "Регистрация — Homework Control";
+        document.title = (state.locale === "en" ? "Sign up" : "Регистрация") + " — Quanta";
         view.innerHTML =
             '<div class="auth-wrap"><div class="auth-card">' +
             '<div class="auth-brand"><div class="brand-logo">✦</div>' +
@@ -615,7 +730,7 @@
         view.innerHTML = pageHead("Обзор", "Привет, " + meName() + " 👋",
             roleOf() === "STUDENT" ? "Здесь ваши курсы, задания и последние уведомления."
                 : roleOf() === "TEACHER" ? "Управляйте курсами, заданиями и проверкой работ."
-                : "Полный контроль над платформой Homework Control.");
+                : "Полный контроль над платформой Quanta.");
         var body = el('<div id="dash-body"></div>');
         view.appendChild(body);
         loading(body);
@@ -1419,6 +1534,14 @@
                 '<span class="chip" style="background:rgba(226,86,224,.3)">magenta</span>' +
                 '<span class="chip" style="background:rgba(93,227,255,.25)">cyan</span>' +
                 "</div>") +
+            card("Язык интерфейса",
+                '<div class="field"><label>Язык интерфейса</label>' +
+                '<select id="locale-select">' +
+                '<option value="ru"' + (state.locale === "ru" ? " selected" : "") + '>Русский</option>' +
+                '<option value="en"' + (state.locale === "en" ? " selected" : "") + '>Английский</option>' +
+                "</select></div>" +
+                '<p class="small muted">Выбор языка сохраняется в этом браузере.</p>' +
+                '<button class="btn btn-primary mt-2" id="save-locale">Сохранить</button>') +
             "</div>";
 
         $("#logout-btn").addEventListener("click", function () {
@@ -1429,6 +1552,13 @@
                 if (r.ok) { state.me = r.data; sessionStorage.setItem(ME_KEY, JSON.stringify(r.data)); loadNotifications().then(function () { toastOk("Обновлено"); renderShell(); render(); }); }
                 else handleError(r, "Не удалось");
             });
+        });
+        $("#save-locale").addEventListener("click", function () {
+            state.locale = $("#locale-select").value === "en" ? "en" : "ru";
+            localStorage.setItem("hc.locale", state.locale);
+            renderShell();
+            render();
+            toastOk(state.locale === "en" ? "Saved" : "Сохранено", state.locale === "en" ? "The interface language has been changed." : "Язык интерфейса изменён.");
         });
     });
 
