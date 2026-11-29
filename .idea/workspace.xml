@@ -5,7 +5,32 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c98020e1-dc0f-4187-973e-bdb149808749" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/project/src/main/java/com/example/homework/persistence/AssignmentJdbc.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/java/com/example/homework/persistence/AssignmentJdbc.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/java/com/example/homework/config/AssignmentService.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/java/com/example/homework/config/AssignmentService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/java/com/example/homework/config/AuthConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/java/com/example/homework/config/AuthConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/java/com/example/homework/config/AuthProperties.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/java/com/example/homework/config/DevDemoData.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/java/com/example/homework/config/DevDemoData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/java/com/example/homework/config/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/java/com/example/homework/config/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/java/com/example/homework/domain/AccessPolicy.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/java/com/example/homework/domain/AccessPolicy.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/java/com/example/homework/domain/Role.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/java/com/example/homework/domain/Role.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/java/com/example/homework/handler/ApiExceptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/java/com/example/homework/handler/ApiExceptionHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/java/com/example/homework/handler/AssignmentController.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/java/com/example/homework/handler/AssignmentController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/java/com/example/homework/handler/AssignmentResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/java/com/example/homework/handler/AssignmentResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/java/com/example/homework/handler/AuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/java/com/example/homework/handler/AuthController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/java/com/example/homework/handler/CreateAssignmentRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/java/com/example/homework/handler/CreateAssignmentRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/java/com/example/homework/handler/MeController.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/java/com/example/homework/handler/MeController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/java/com/example/homework/persistence/AssignmentEntity.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/java/com/example/homework/persistence/AssignmentEntity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/java/com/example/homework/persistence/AssignmentRecord.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/java/com/example/homework/persistence/AssignmentRecord.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/java/com/example/homework/persistence/AssignmentRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/java/com/example/homework/persistence/AssignmentRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/resources/application-dev.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/resources/application-dev.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/resources/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/resources/static/app.css" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/resources/static/app.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/resources/static/app.js" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/resources/static/app.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/main/resources/static/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/main/resources/static/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/test/java/com/example/homework/TestTokens.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/test/java/com/example/homework/TestTokens.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/test/java/com/example/homework/handler/AssignmentControllerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/test/java/com/example/homework/handler/AssignmentControllerTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project/src/test/java/com/example/homework/handler/AuthApiTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/project/src/test/java/com/example/homework/handler/AuthApiTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -15,6 +40,18 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;Nazerke2909&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/Nazerke2909/Enterprise-Development.git&quot;,
+    &quot;accountId&quot;: &quot;9160ff12-c21e-46c9-bcce-e5c57adfc288&quot;
+  }
+}</component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 8
 }</component>
@@ -23,22 +60,22 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "lab3",
-    "ignore.virus.scanning.warn.message": "true",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "C:/Users/Admin/OneDrive/Desktop/narxoz/корп разраб/Enterprise-Development/Enterprise-Development"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;lab-5&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/aerul/Desktop/Enterprise Development/Enterprise-Development&quot;
   }
-}]]></component>
+}</component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-30f59d01ecdd-2fc7cc6b9a17-intellij.indexing.shared.core-IU-253.31033.145" />
+        <option value="bundled-jdk-30f59d01ecdd-cffe25b9f5b3-intellij.indexing.shared.core-IU-253.28294.334" />
       </set>
     </attachedChunks>
   </component>

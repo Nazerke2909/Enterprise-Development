@@ -32,6 +32,7 @@ import java.nio.charset.StandardCharsets;
 public class SecurityConfig {
     private static final String SENIOR = Role.TEACHER.name();
     private static final String JUNIOR = Role.STUDENT.name();
+    private static final String ADMIN = Role.ADMIN.name();
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, JwtAuthenticationConverter converter) throws Exception {
@@ -45,13 +46,20 @@ public class SecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/app.css", "/app.js").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register").permitAll()
+                                                .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/app.css", "/app.js",
+                                "/favicon.ico", "/assets/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/login", "/register", "/dashboard/**",
+                                "/courses/**", "/assignments/**", "/submissions/**", "/grading/**",
+                                "/gradebook/**", "/notifications/**", "/profile", "/settings",
+                                "/admin/**").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/assignments/*/approve").hasRole(SENIOR)
-                        .requestMatchers("/api/v1/**").hasAnyRole(SENIOR, JUNIOR)
-                        .requestMatchers("/api/me").hasAnyRole(SENIOR, JUNIOR)
-                        .requestMatchers(HttpMethod.GET, "/actuator/info").hasAnyRole(SENIOR, JUNIOR)
+                        .requestMatchers(HttpMethod.POST, "/api/v1/assignments/*/approve").hasAnyRole(SENIOR, ADMIN)
+                        .requestMatchers("/api/v1/admin/**").hasRole(ADMIN)
+                        .requestMatchers("/api/v1/**").hasAnyRole(SENIOR, JUNIOR, ADMIN)
+                        .requestMatchers("/api/me").hasAnyRole(SENIOR, JUNIOR, ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/actuator/info").hasAnyRole(SENIOR, JUNIOR, ADMIN)
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(converter))

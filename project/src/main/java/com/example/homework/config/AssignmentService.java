@@ -10,12 +10,14 @@ import com.example.homework.domain.Rule;
 import com.example.homework.persistence.AssignmentEntity;
 import com.example.homework.persistence.AssignmentRecord;
 import com.example.homework.persistence.AssignmentRepository;
+import com.example.homework.persistence.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.factory.annotation.Autowired;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,12 +27,20 @@ public class AssignmentService {
     private static final Logger log = LoggerFactory.getLogger(AssignmentService.class);
     private final Rule rules;
     private final AssignmentRepository assignments;
+    private final UserRepository users;
     private final AssignmentNotifier notifier;
-    
-    public AssignmentService(Rule rules, AssignmentRepository assignments, AssignmentNotifier notifier) {
+
+    @Autowired
+    public AssignmentService(Rule rules, AssignmentRepository assignments, UserRepository users,
+                            AssignmentNotifier notifier) {
         this.rules = rules;
         this.assignments = assignments;
+        this.users = users;
         this.notifier = notifier;
+    }
+
+    public AssignmentService(Rule rules, AssignmentRepository assignments, AssignmentNotifier notifier) {
+        this(rules, assignments, null, notifier);
     }
 
     public AssignmentStatus move(AssignmentId id, AssignmentStatus from, AssignmentStatus to) {
@@ -51,7 +61,7 @@ public class AssignmentService {
         return to;
     }
 
-    @PreAuthorize("hasRole('TEACHER')")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     @Transactional
     public AssignmentRecord approve(UUID id, String actor) {
         AssignmentEntity assignment = assignments.findById(id)
@@ -82,11 +92,49 @@ public class AssignmentService {
                 .orElseThrow(() -> new AssignmentNotFound(id.toString()));
     }
 
+                @Transactional
+    public AssignmentRecord register(AssignmentId id, String businessKey, String title, String actor) {
+        return register(id, businessKey, title, actor, null, null);
+    }
+
     @Transactional
-    public AssignmentRecord register(AssignmentId id, String businessKey, String title) {
+    public AssignmentRecord register(AssignmentId id, String businessKey, String title, String actor,
+                                     UUID courseId, java.time.Instant deadline) {
+        return register(id, businessKey, title, actor, courseId, deadline, null);
+    }
+
+    @Transactional
+    public AssignmentRecord register(AssignmentId id, String businessKey, String title, String actor,
+                                     UUID courseId, java.time.Instant deadline, Integer maxPoints) {
         AssignmentKey key = new AssignmentKey(businessKey);
         requireTitle(title);
-        return insert(id.uuid(), key, title);
+        UUID createdBy = resolveUser(actor);
+        return insert(id.uuid(), key, title, createdBy, courseId, deadline, maxPoints);
+    }
+
+    /** Teacher edits an assignment's title, deadline and/or maximum points. Null fields are left unchanged. */
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    @Transactional
+    public AssignmentRecord update(UUID id, String title, java.time.Instant deadline, Integer maxPoints, String actor) {
+        AssignmentEntity assignment = assignments.findById(id)
+                .orElseThrow(() -> new AssignmentNotFound(id.toString()));
+        if (title != null && !title.isBlank()) {
+            assignment.changeTitle(title);
+        }
+        if (deadline != null) {
+            assignment.changeDeadline(deadline);
+        }
+        if (maxPoints != null) {
+            assignment.changeMaxPoints(maxPoints);
+        }
+        assignments.saveAndFlush(assignment);
+        log.info("Assignment {} updated by {}", id, actor);
+        return AssignmentRecord.from(assignment);
+    }
+
+    @Transactional
+    public AssignmentRecord register(AssignmentId id, String businessKey, String title) {
+        return register(id, businessKey, title, null);
     }
 
     @Transactional
@@ -98,7 +146,29 @@ public class AssignmentService {
     }
 
     private AssignmentRecord insert(UUID id, AssignmentKey key, String title) {
-        AssignmentEntity entity = new AssignmentEntity(id, key.value(), AssignmentStatus.ASSIGNED, title);
+        return insert(id, key, title, null);
+    }
+
+    private UUID resolveUser(String actor) {
+        if (actor == null || actor.isBlank() || users == null) {
+            return null;
+        }
+        return users.findByUsername(actor).map(u -> u.getId()).orElse(null);
+    }
+
+                private AssignmentRecord insert(UUID id, AssignmentKey key, String title, UUID createdBy) {
+        return insert(id, key, title, createdBy, null, null, null);
+    }
+
+    private AssignmentRecord insert(UUID id, AssignmentKey key, String title, UUID createdBy,
+                                    UUID courseId, java.time.Instant deadline) {
+        return insert(id, key, title, createdBy, courseId, deadline, null);
+    }
+
+    private AssignmentRecord insert(UUID id, AssignmentKey key, String title, UUID createdBy,
+                                    UUID courseId, java.time.Instant deadline, Integer maxPoints) {
+        AssignmentEntity entity = new AssignmentEntity(
+                id, key.value(), AssignmentStatus.ASSIGNED, title, createdBy, courseId, deadline, maxPoints);
         try {
             assignments.saveAndFlush(entity);
         } catch (DataIntegrityViolationException ex) {

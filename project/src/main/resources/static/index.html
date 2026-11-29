@@ -1,83 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Homework Control</title>
+    <title>Кабинет — Homework Control</title>
+    <meta name="description" content="Платформа для управления домашними заданиями: курсы, задания, проверка и оценки.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/app.css">
-    <script src="/app.js" defer></script>
 </head>
 <body>
-<main class="container">
-    <header>
-        <h1>Homework Control</h1>
-    </header>
-
-    <section aria-labelledby="sign-in-heading">
-        <h2 id="sign-in-heading">Welcome back</h2>
-        <form id="login-form">
-            <label>
-                <span>Username</span>
-                <input id="username" name="username" type="text" autocomplete="username" required>
-            </label>
-            <label>
-                <span>Password</span>
-                <input id="password" name="password" type="password" autocomplete="current-password" required>
-            </label>
-            <button type="submit">Continue</button>
-        </form>
-    </section>
-
-    <section aria-labelledby="session-heading" hidden>
-        <div class="section-heading">
-            <div>
-                <span class="eyebrow">Session</span>
-                <h2 id="session-heading">Account</h2>
-            </div>
-            <button id="logout-button" class="button-quiet" type="button">Log out</button>
+    <div id="app" class="app-shell">
+        <aside id="sidebar" class="sidebar" hidden></aside>
+        <div class="main-column">
+            <header id="topbar" class="topbar" hidden></header>
+            <main id="view" class="view" aria-live="polite"></main>
         </div>
-        <div class="session-details">
-            <span id="session-username"></span>
-            <span id="session-role"></span>
-            <span id="token-lifetime"></span>
-        </div>
-    </section>
+    </div>
 
-    <section aria-labelledby="assignments-heading" hidden>
-        <div class="section-heading">
-            <div>
-                <div class="eyebrow">Workspace</div>
-                <h2 id="assignments-heading">Assignments</h2>
-            </div>
-            <button id="read-all-button" class="button-quiet" type="button">Refresh</button>
-        </div>
-        <form id="create-assignment-form">
-            <label>
-                <span>Business key</span>
-                <input id="business-key" name="businessKey" type="text" required>
-            </label>
-            <label>
-                <span>Title</span>
-                <input id="assignment-title" name="title" type="text" maxlength="120" required>
-            </label>
-            <button type="submit">Add assignment</button>
-        </form>
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+    <div id="modal-root"></div>
 
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                <tr>
-                    <th scope="col">Key</th>
-                    <th scope="col">Title</th>
-                    <th scope="col">Status</th>
-                    <th id="locked-action-heading" scope="col">Locked action</th>
-                </tr>
-                </thead>
-                <tbody id="assignments-body"></tbody>
-            </table>
-        </div>
-    </section>
-
-</main>
+    <script src="/app.js" defer></script>
 </body>
 </html>

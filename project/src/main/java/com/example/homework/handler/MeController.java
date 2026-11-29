@@ -25,7 +25,9 @@ public class MeController {
         return new MeResponse(authentication.getName(),
                 authentication.getAuthorities().stream()
                         .map(GrantedAuthority::getAuthority)
-                        .filter(authority -> authority.startsWith("ROLE_"))
+                        .filter(authority -> authority.equals("ROLE_STUDENT")
+                                || authority.equals("ROLE_TEACHER")
+                                || authority.equals("ROLE_ADMIN"))
                         .sorted()
                         .toList());
     }

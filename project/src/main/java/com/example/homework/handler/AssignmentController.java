@@ -15,6 +15,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -46,8 +47,11 @@ public class AssignmentController {
                     content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<AssignmentResponse> create(@Valid @RequestBody CreateAssignmentRequest request) {
-        AssignmentRecord created = service.register(AssignmentId.newId(), request.businessKey(), request.title());
+    public ResponseEntity<AssignmentResponse> create(@Valid @RequestBody CreateAssignmentRequest request,
+                                                        Authentication authentication) {
+                AssignmentRecord created = service.register(
+                        AssignmentId.newId(), request.businessKey(), request.title(),
+                        authentication.getName(), request.courseId(), request.deadline(), request.maxPoints());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(created.id()).toUri();
         return ResponseEntity.created(location).body(AssignmentResponse.from(created));
@@ -93,8 +97,27 @@ public class AssignmentController {
             @ApiResponse(responseCode = "409", description = "FORBIDDEN_TRANSITION by the status table",
                     content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
-    @PostMapping("/{id}/approve")
+        @PostMapping("/{id}/approve")
     public AssignmentResponse approve(@PathVariable UUID id, Authentication authentication) {
         return AssignmentResponse.from(service.approve(id, authentication.getName()));
+    }
+
+    @Operation(summary = "Edit an assignment: title, deadline, maximum points (TEACHER / ADMIN only)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Updated",
+                    content = @Content(schema = @Schema(implementation = AssignmentResponse.class))),
+            @ApiResponse(responseCode = "400", description = "VALIDATION",
+                    content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "403", description = "FORBIDDEN",
+                    content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "404", description = "NOT_FOUND",
+                    content = @Content(schema = @Schema(implementation = ApiError.class)))
+    })
+    @PutMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public AssignmentResponse update(@PathVariable UUID id,
+                                     @Valid @RequestBody UpdateAssignmentRequest request,
+                                     Authentication authentication) {
+        return AssignmentResponse.from(service.update(
+                id, request.title(), request.deadline(), request.maxPoints(), authentication.getName()));
     }
 }

@@ -113,6 +113,104 @@ A duplicate `business_key` becomes `DuplicateAssignment` (unchecked, in `domain`
 
 API: `POST /api/v1/assignments`, `GET /api/v1/assignments/{id}`.
 
+# Student features
+
+The **STUDENT** role can do everything below (all endpoints are under `/api/v1` and require a
+bearer token unless stated).
+
+| Feature | Endpoint |
+|---------|----------|
+| Регистрация (self-service) | `POST /api/v1/auth/register` (public) — creates a STUDENT |
+| Авторизация | `POST /api/v1/auth/login` (public) |
+| Просмотр доступных курсов | `GET /api/v1/courses` (with `enrolled` flag), `GET /api/v1/courses/{id}` |
+| Мои курсы | `GET /api/v1/courses/mine` |
+| Запись на курс по коду | `POST /api/v1/courses/enroll` `{ "inviteCode": "..." }` |
+| Просмотр домашних заданий | `GET /api/v1/assignments`, `GET /api/v1/assignments/{id}` |
+| Просмотр дедлайнов | `deadline` field on each assignment response |
+| Загрузка файла с ДЗ | `POST /api/v1/assignments/{id}/submissions/file` (multipart, field `file`) |
+| Отправка текстового ответа | `POST /api/v1/assignments/{id}/submissions` `{ "textAnswer": "..." }` |
+| Редактирование до дедлайна | `PUT /api/v1/assignments/{id}/submissions/{submissionId}` (fails after deadline → 409) |
+| Просмотр статуса задания | `status` field (ASSIGNED → SUBMITTED → CHECKED → APPROVED) |
+| История отправок | `GET /api/v1/assignments/{id}/submissions` |
+| Просмотр оценок | `GET /api/v1/assignments/{id}/submissions/{submissionId}/feedback` |
+| Комментарии преподавателя | same `feedback` endpoint (`comment` + `grade`) |
+| Уведомления | `GET /api/v1/notifications`, `POST /api/v1/notifications/read` |
+
+Teacher/admin endpoints for the same flow: `POST /api/v1/courses` (create course, generates an
+invitation code), `GET /api/v1/assignments/{id}/submissions/all` (all students),
+`POST /api/v1/assignments/{id}/submissions/{submissionId}/feedback` (grade + comment, notifies the
+student and moves SUBMITTED → CHECKED).
+
+Rules enforced by the service:
+- A student must be **enrolled** in the assignment's course (unless the assignment has no course).
+- Submit / upload / edit are rejected **after the deadline** (`DEADLINE_EXCEEDED`, HTTP 409).
+- The first submission moves the assignment ASSIGNED → SUBMITTED.
+- Uploaded files are stored under `app.storage.dir` (default `uploads/<assignmentId>/`).
+
+Dev demo data now also seeds the course with invitation code `DEMO-2026` and an open homework
+`HW-DEMO-SUBMIT`, so a logged-in `student` can enroll and submit straight from the page.
+
+# Teacher features
+
+The **TEACHER** role (and **ADMIN**) can manage courses, assignments and grading. Method-level
+`@PreAuthorize("hasAnyRole('TEACHER','ADMIN')")` enforces the role per endpoint; students get `403`.
+
+| Feature | Endpoint |
+|---------|----------|
+| Создание курса | `POST /api/v1/courses` (generates an invite code) |
+| Редактирование курса | `PUT /api/v1/courses/{id}` `{ "title": "...", "description": "..." }` |
+| Добавление студента (по username) | `POST /api/v1/courses/{id}/students` `{ "username": "..." }` |
+| Список студентов курса | `GET /api/v1/courses/{id}/students` |
+| Загрузка материалов курса | `POST /api/v1/courses/{id}/materials` (multipart, field `file`) |
+| Список материалов / удаление | `GET /api/v1/courses/{id}/materials`, `DELETE /api/v1/courses/{id}/materials/{materialId}` |
+| Создание ДЗ + дедлайн + макс. баллы | `POST /api/v1/assignments` (`courseId`, `deadline`, `maxPoints`) |
+| Редактирование ДЗ (дедлайн/баллы/название) | `PUT /api/v1/assignments/{id}` `{ "deadline": "...", "maxPoints": 50 }` |
+| Просмотр всех работ | `GET /api/v1/assignments/{id}/submissions/all` |
+| Проверка и оценивание + комментарий | `POST /api/v1/assignments/{id}/submissions/{submissionId}/feedback` |
+| Возврат на исправление | `POST /api/v1/assignments/{id}/submissions/{submissionId}/return` `{ "comment": "..." }` |
+| Просмотр успеваемости (gradebook) | `GET /api/v1/courses/{id}/gradebook` |
+| Экспорт оценок (CSV) | `GET /api/v1/courses/{id}/gradebook/export` |
+
+Additional rules for grading:
+- A grade may not exceed the assignment's `maxPoints` (if set) — otherwise `400 VALIDATION`.
+- Grading a SUBMITTED work moves it to CHECKED and notifies the student.
+- "Return for revision" records `returned = true` on the feedback (clears the grade), keeps the
+  status machine intact, and notifies the student with the teacher's comment.
+- Uploaded course materials are stored under `app.storage.dir/materials/<courseId>/`
+  (default `uploads`), max upload size 25 MB.
+
+# Admin features
+
+The **ADMIN** role has full control over the platform. All endpoints live under
+`/api/v1/admin/**` and are guarded twice: the security filter chain requires `ROLE_ADMIN`
+(`requestMatchers("/api/v1/admin/**").hasRole(ADMIN)`) and every service method carries
+`@PreAuthorize("hasRole('ADMIN')")`.
+
+| Feature | Endpoint |
+|---------|----------|
+| Управление пользователями (список) | `GET /api/v1/admin/users` |
+| Блокировка пользователей | `POST /api/v1/admin/users/{id}/block` |
+| Разблокировка пользователей | `POST /api/v1/admin/users/{id}/unblock` |
+| Назначение ролей | `POST /api/v1/admin/users/{id}/role` `{ "role": "TEACHER" }` |
+| Управление курсами (все + удаление) | `GET /api/v1/admin/courses`, `DELETE /api/v1/admin/courses/{id}` |
+| Просмотр статистики платформы | `GET /api/v1/admin/stats` |
+| Просмотр системных логов | `GET /api/v1/admin/logs?limit=100` |
+
+Rules:
+- A **blocked** user cannot authenticate: the login fails with `401 UNAUTHENTICATED`
+  (the account is marked disabled/locked in the `UserDetailsService`). The `blocked` flag is
+  stored on `app_user` (`V12__add_blocked_to_app_user.sql`).
+- An admin **cannot block or change the role of their own account** (`409 CANNOT_MODIFY_SELF`),
+  which prevents accidental lock-out.
+- Unknown user id → `404 NOT_FOUND`; invalid role value → `400 VALIDATION`.
+- Statistics return aggregate counts only (users by role, blocked users, courses, assignments,
+  enrollments, submissions, notifications) — no personal data.
+- System logs are read from a bounded in-memory ring buffer (`InMemoryLogStore`) that captures
+  the most recent INFO+ log events via a Logback appender.
+
+On the dev profile an `admin / admin123` account is seeded. The admin UI appears in the web page
+automatically once an admin signs in.
+
 Swagger UI: `/swagger-ui.html`. Spec: `/v3/api-docs`. Health: `/actuator/health`.
 
 ## PostgreSQL setup on Windows

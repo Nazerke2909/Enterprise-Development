@@ -13,4 +13,6 @@ public interface AssignmentRepository extends JpaRepository<AssignmentEntity, UU
     long countByBusinessKey(String businessKey);
 
     List<AssignmentEntity> findAllByOrderByCreatedAtAscBusinessKeyAsc();
+
+    List<AssignmentEntity> findAllByCourseIdOrderByCreatedAtAsc(UUID courseId);
 }

@@ -27,6 +27,18 @@ public class AssignmentEntity {
     @Column(nullable = false, columnDefinition = "text")
     private String title;
 
+        @Column(name = "created_by")
+    private UUID createdBy;
+
+    @Column(name = "course_id")
+    private UUID courseId;
+
+        @Column(name = "deadline")
+    private Instant deadline;
+
+    @Column(name = "max_points")
+    private Integer maxPoints;
+
     @Column(name = "created_at", insertable = false, updatable = false)
     private Instant createdAt;
 
@@ -34,10 +46,28 @@ public class AssignmentEntity {
     }
 
     public AssignmentEntity(UUID id, String businessKey, AssignmentStatus status, String title) {
+        this(id, businessKey, status, title, null);
+    }
+
+    public AssignmentEntity(UUID id, String businessKey, AssignmentStatus status, String title, UUID createdBy) {
+        this(id, businessKey, status, title, createdBy, null, null);
+    }
+
+        public AssignmentEntity(UUID id, String businessKey, AssignmentStatus status, String title,
+                            UUID createdBy, UUID courseId, Instant deadline) {
+        this(id, businessKey, status, title, createdBy, courseId, deadline, null);
+    }
+
+    public AssignmentEntity(UUID id, String businessKey, AssignmentStatus status, String title,
+                            UUID createdBy, UUID courseId, Instant deadline, Integer maxPoints) {
         this.id = id;
         this.businessKey = businessKey;
         this.status = status;
         this.title = title;
+        this.createdBy = createdBy;
+        this.courseId = courseId;
+        this.deadline = deadline;
+        this.maxPoints = maxPoints;
     }
 
     public UUID getId() {
@@ -56,8 +86,36 @@ public class AssignmentEntity {
         this.status = status;
     }
 
-    public String getTitle() {
+        public String getTitle() {
         return title;
+    }
+
+    public void changeTitle(String title) {
+        this.title = title;
+    }
+
+        public UUID getCreatedBy() {
+        return createdBy;
+    }
+
+    public UUID getCourseId() {
+        return courseId;
+    }
+
+        public Instant getDeadline() {
+        return deadline;
+    }
+
+    public void changeDeadline(Instant deadline) {
+        this.deadline = deadline;
+    }
+
+    public Integer getMaxPoints() {
+        return maxPoints;
+    }
+
+    public void changeMaxPoints(Integer maxPoints) {
+        this.maxPoints = maxPoints;
     }
 
     public Instant getCreatedAt() {
