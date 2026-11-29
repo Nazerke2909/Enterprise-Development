@@ -7,5 +7,11 @@ app:
   jwt:
     secret: ${CSS_JWT_SECRET}
   downstream:
-    base-url: ${CSS_DOWNSTREAM_URL}
+    base-url: ${CSS_DOWNSTREAM_URL:http://localhost:9090}
     timeout: ${CSS_DOWNSTREAM_TIMEOUT:2s}
+  bootstrap:
+    admin:
+      username: ${ADMIN_USERNAME:}
+      password: ${ADMIN_PASSWORD:}
+  storage:
+    dir: ${APP_STORAGE_DIR:/app/uploads}

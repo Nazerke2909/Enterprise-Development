@@ -2,18 +2,25 @@ package com.example.homework.handler;
 
 import com.example.homework.config.AssignmentService;
 import com.example.homework.config.Application;
+import com.example.homework.config.PostgresTestConfig;
 import com.example.homework.domain.AssignmentStatus;
+import com.example.homework.domain.Role;
 import com.example.homework.persistence.AssignmentEntity;
 import com.example.homework.persistence.AssignmentRepository;
+import com.example.homework.persistence.AppUserEntity;
+import com.example.homework.persistence.UserRepository;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.UUID;
@@ -27,6 +34,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(classes = com.example.homework.config.Application.class)
 @AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Import(PostgresTestConfig.class)
 class AuthApiTest {
     private static final String LOGIN = "/api/v1/auth/login";
     private static final String URL = "/api/v1/assignments";
@@ -41,9 +50,20 @@ class AuthApiTest {
     @Autowired
     AssignmentService service;
 
+    @Autowired
+    UserRepository users;
+
+    @Autowired
+    PasswordEncoder passwordEncoder;
+
     @BeforeEach
     void clean() {
         assignments.deleteAll();
+        users.deleteAll();
+        users.save(new AppUserEntity(UUID.randomUUID(), "teacher",
+                passwordEncoder.encode("teacher123"), Role.TEACHER));
+        users.save(new AppUserEntity(UUID.randomUUID(), "student",
+                passwordEncoder.encode("student123"), Role.STUDENT));
     }
 
     private String login(String user, String password) throws Exception {

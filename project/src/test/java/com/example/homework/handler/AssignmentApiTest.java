@@ -2,13 +2,16 @@ package com.example.homework.handler;
 
 import com.example.homework.TestTokens;
 import com.example.homework.config.Application;
+import com.example.homework.config.PostgresTestConfig;
 import com.example.homework.persistence.AssignmentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,6 +22,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(classes = Application.class)
 @AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Import(PostgresTestConfig.class)
 class AssignmentApiTest {
     private static final String URL = "/api/v1/assignments";
     private static final String BODY = "{\"businessKey\":\"HW-API-1\",\"title\":\"Essay\"}";

@@ -1,0 +1,6 @@
+app:
+  jwt:
+    secret: test-secret-test-secret-test-secret-0123
+  downstream:
+    base-url: http://localhost:9090
+    timeout: 2s

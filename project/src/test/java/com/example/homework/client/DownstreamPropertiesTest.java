@@ -4,7 +4,9 @@ import com.example.homework.config.Application;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
+import com.example.homework.config.PostgresTestConfig;
 
 import java.time.Duration;
 
@@ -12,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest(classes = Application.class)
 @ActiveProfiles("dev")
+@Import(PostgresTestConfig.class)
 class DownstreamPropertiesTest{
     @Autowired
     DownstreamProperties properties;
