@@ -29,13 +29,14 @@ services:
       CSS_JWT_SECRET: ${CSS_JWT_SECRET:?Set CSS_JWT_SECRET in .env}
       SERVER_PORT: "8080"
       APP_STORAGE_DIR: /app/uploads
-      MAIL_HOST: ${MAIL_HOST:-mailpit}
-      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_PROTOCOL: ${MAIL_PROTOCOL:-smtp}
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-      MAIL_AUTH: ${MAIL_AUTH:-false}
-      MAIL_STARTTLS: ${MAIL_STARTTLS:-false}
-      MAIL_STARTTLS_REQUIRED: ${MAIL_STARTTLS_REQUIRED:-false}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-true}
+      MAIL_SMTP_STARTTLS: ${MAIL_SMTP_STARTTLS:-true}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     ports:
@@ -53,8 +54,11 @@ services:
       start_period: 60s
     restart: unless-stopped
 
+  # Local dev only: start with `docker compose --profile mailpit up -d`.
+  # Not started by default, so real mail (Gmail SMTP) is used unless you opt in.
   mailpit:
     image: axllent/mailpit:latest
+    profiles: ["mailpit"]
     ports:
       - "${MAILPIT_SMTP_PORT:-1025}:1025"
       - "${MAILPIT_WEB_PORT:-8025}:8025"

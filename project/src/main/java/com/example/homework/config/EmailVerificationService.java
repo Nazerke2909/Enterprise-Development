@@ -40,17 +40,20 @@ public class EmailVerificationService {
     private final SecureRandom random = new SecureRandom();
     private final Duration ttl;
     private final Duration resendCooldown;
+    private final String fromAddress;
 
     public EmailVerificationService(UserRepository users,
                                     EmailVerificationRepository verifications,
                                     ObjectProvider<JavaMailSender> mailSender,
                                     @Value("${app.email-verification.ttl:10m}") Duration ttl,
-                                    @Value("${app.email-verification.resend-cooldown:60s}") Duration resendCooldown) {
+                                    @Value("${app.email-verification.resend-cooldown:60s}") Duration resendCooldown,
+                                    @Value("${spring.mail.from:${spring.mail.username:}}") String fromAddress) {
         this.users = users;
         this.verifications = verifications;
         this.mailSender = mailSender;
         this.ttl = ttl;
         this.resendCooldown = resendCooldown;
+        this.fromAddress = fromAddress;
     }
 
     @Transactional
@@ -132,19 +135,26 @@ public class EmailVerificationService {
     }
 
     private void sendEmail(String email, String code) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(email);
-        message.setSubject("Quanta verification code");
-        message.setText("Your Quanta verification code is " + code + ". It expires in " + ttl.toMinutes() + " minutes.");
         JavaMailSender sender = mailSender.getIfAvailable();
         if (sender == null) {
-            log.warn("Mail sender is unavailable; verification email could not be sent");
+            log.warn("Mail sender is unavailable; verification email could not be sent to {}", email);
             return;
         }
+        SimpleMailMessage message = new SimpleMailMessage();
+        if (fromAddress != null && !fromAddress.isBlank()) {
+            message.setFrom(fromAddress);
+        }
+        message.setTo(email);
+        message.setSubject("Quanta verification code");
+        message.setText("Your Quanta verification code is " + code
+                + ". It expires in " + ttl.toMinutes() + " minutes.");
         try {
             sender.send(message);
+            // Log only the destination - never the OTP code or SMTP credentials.
+            log.info("Verification email sent to {}", email);
         } catch (MailException ex) {
-            log.warn("Could not send verification email to {}: {}", email, ex.getMessage());
+            // Surface the SMTP failure reason without exposing any secret data.
+            log.error("Failed to send verification email to {}: {}", email, ex.getMessage());
         }
     }
 }
