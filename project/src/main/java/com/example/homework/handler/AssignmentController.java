@@ -105,7 +105,7 @@ public class AssignmentController {
         return AssignmentResponse.from(service.approve(id, authentication.getName()));
     }
 
-    @Operation(summary = "Edit an assignment: title, deadline, maximum points (TEACHER / ADMIN only)")
+    @Operation(summary = "Edit an assignment: title, description, deadline and maximum points (TEACHER / ADMIN only)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Updated",
                     content = @Content(schema = @Schema(implementation = AssignmentResponse.class))),

@@ -910,7 +910,9 @@
                             return '<option value="' + esc(ov) + '"' + (String(f.value) === String(ov) ? " selected" : "") + ">" + esc(ol) + "</option>";
                         }).join("") + "</select>";
                 } else if (f.type === "textarea") {
-                    control = '<textarea id="' + id + '" name="' + f.name + '" placeholder="' + esc(f.placeholder || "") + '">' + esc(f.value || "") + "</textarea>";
+                    control = '<textarea id="' + id + '" name="' + f.name + '" placeholder="' + esc(f.placeholder || "") + '"' +
+                        (f.maxLength !== undefined ? ' maxlength="' + esc(f.maxLength) + '"' : "") + ">" +
+                        esc(f.value || "") + "</textarea>";
                 } else {
                     control = '<input id="' + id + '" name="' + f.name + '" type="' + (f.type || "text") + '"' +
                         (f.value !== undefined ? ' value="' + esc(f.value) + '"' : "") +
@@ -1359,7 +1361,7 @@
                     fields: [
                         { name: "businessKey", label: "Бизнес-ключ", required: true, placeholder: "HW-1001" },
                         { name: "title", label: "Название", required: true, placeholder: "Эссе по теме…" },
-                        { name: "description", label: "Описание задания", type: "textarea", placeholder: "Что нужно выполнить" },
+                        { name: "description", label: "Описание задания", type: "textarea", maxLength: 2000, placeholder: "Что нужно выполнить" },
                         { name: "courseId", label: "Курс", type: "select", required: !isAdmin(), options: courseOptions },
                         { name: "deadline", label: "Дедлайн", type: "datetime-local", hint: "Необязательно" },
                         { name: "maxPoints", label: "Максимум баллов", type: "number", min: 1, max: 10000, hint: "Необязательно" }

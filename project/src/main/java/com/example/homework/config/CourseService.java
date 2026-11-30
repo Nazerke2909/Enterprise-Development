@@ -42,10 +42,14 @@ public class CourseService {
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     @Transactional
     public CourseRecord create(String title, String description, String actor) {
-        UUID createdBy = users.findByUsername(actor).map(u -> u.getId()).orElse(null);
+        AppUserEntity creator = users.findByUsername(actor).orElse(null);
+        UUID createdBy = creator == null ? null : creator.getId();
+        UUID teacherId = creator != null && creator.getRole() == Role.TEACHER
+                ? creator.getId()
+                : null;
         String inviteCode = uniqueInviteCode();
         CourseEntity entity = new CourseEntity(
-                UUID.randomUUID(), title, description, inviteCode, createdBy);
+                UUID.randomUUID(), title, description, inviteCode, createdBy, teacherId);
         courses.saveAndFlush(entity);
         return CourseRecord.from(entity);
     }

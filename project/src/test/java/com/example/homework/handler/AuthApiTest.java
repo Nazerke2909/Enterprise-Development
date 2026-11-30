@@ -8,6 +8,7 @@ import com.example.homework.domain.Role;
 import com.example.homework.persistence.AssignmentEntity;
 import com.example.homework.persistence.AssignmentRepository;
 import com.example.homework.persistence.AppUserEntity;
+import com.example.homework.persistence.CourseEntity;
 import com.example.homework.persistence.CourseRepository;
 import com.example.homework.persistence.UserRepository;
 import com.jayway.jsonpath.JsonPath;
@@ -218,6 +219,18 @@ class AuthApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].id").value(assignedCourseId.toString()));
+    }
+
+    @Test
+    void teacherCreatingCourseIsAssignedToIt() throws Exception {
+        UUID teacherId = users.findByUsername("teacher").orElseThrow().getId();
+        String teacher = login("teacher", "teacher123");
+
+        mvc.perform(post("/api/v1/courses").header("Authorization", "Bearer " + teacher)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Teacher course\",\"description\":\"Course details\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.teacherId").value(teacherId.toString()));
     }
 
     @Test
