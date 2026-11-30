@@ -803,11 +803,69 @@
         }
         var b = $(".sidebar-backdrop");
         if (b) b.remove();
-    }
+        }
     function toggleMobileNav() {
         var sb = $("#sidebar");
         if (sb && sb.classList.contains("open")) closeMobileNav();
         else openMobileNav();
+    }
+
+        /* --- hover-меню: выезжает при наведении на левый край экрана --- */
+    function initHoverNav() {
+        var sb = $("#sidebar");
+        if (!sb) return;
+
+        var hideTimer = null;
+        // Ширина зоны захвата у левого края экрана, при наведении на которую
+        // выезжает меню (px). Соответствует ~30vw, но ограничено сверху.
+        var TRIGGER_WIDTH = Math.min(Math.round(window.innerWidth * 0.30), 420);
+
+        function reveal() {
+            if (sb.hidden) return;
+            if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+            sb.classList.add("hover-reveal");
+            sb.removeAttribute("inert");
+            sb.setAttribute("aria-hidden", "false");
+        }
+
+        function conceal() {
+            if (hideTimer) clearTimeout(hideTimer);
+            hideTimer = setTimeout(function () {
+                if (sb.classList.contains("open")) return;
+                sb.classList.remove("hover-reveal");
+                sb.setAttribute("aria-hidden", "true");
+                sb.setAttribute("inert", "");
+            }, 180);
+        }
+
+        // Определяем «горячую» зону по координате курсора, а НЕ по прозрачному
+        // оверлею-перехватчику. Раньше зона захвата была отдельным элементов
+        // поверх страницы и перехватывала клики по ссылкам меню и контенту.
+        // Теперь оверлея нет — клики всегда доходят до элементов под курсором.
+        function onMove(e) {
+            if (sb.classList.contains("open")) return; // на мобиле открыто вручную
+            var x = e.clientX;
+            var sbRect = sb.getBoundingClientRect();
+            // Пока курсор над самим меню (когда оно видно) — держим открытым.
+            var overSidebar = sb.classList.contains("hover-reveal") &&
+                x <= sbRect.right;
+            if (x <= TRIGGER_WIDTH || overSidebar) {
+                reveal();
+            } else {
+                conceal();
+            }
+        }
+
+        function onResize() {
+            TRIGGER_WIDTH = Math.min(Math.round(window.innerWidth * 0.30), 420);
+        }
+
+        document.addEventListener("mousemove", onMove);
+        window.addEventListener("resize", onResize);
+        // Клик по ссылке меню — закрываем выдвинутое по наведению меню.
+        sb.addEventListener("click", function (e) {
+            if (e.target.closest("a")) conceal();
+        });
     }
 
     /* ---------------------------------------------------- shared helpers */
@@ -2027,8 +2085,10 @@
     /* ---------------------------------------------------------------- 404 */
     route("/404", function () { renderNotFound(); });
 
-    /* --------------------------------------------------------------- BOOT */
+
+        /* --------------------------------------------------------------- BOOT */
     function boot() {
+        initHoverNav();
         if (state.token && !state.me) {
             // have token but no cached me — validate
             api("GET", "/api/me").then(function (r) {
