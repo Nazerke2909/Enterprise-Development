@@ -1,6 +1,7 @@
 package com.example.homework.handler;
 
 import com.example.homework.config.SubmissionService;
+import com.example.homework.config.SubmissionFile;
 import com.example.homework.persistence.SubmissionFeedbackEntity;
 import com.example.homework.persistence.SubmissionRecord;
 import io.swagger.v3.oas.annotations.Operation;
@@ -9,8 +10,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
@@ -60,6 +66,19 @@ public class SubmissionController {
                                                          Authentication authentication) {
         SubmissionRecord record = service.uploadFile(assignmentId, file, authentication.getName());
         return ResponseEntity.status(201).body(SubmissionResponse.from(record));
+    }
+
+    @Operation(summary = "Download a submission file")
+    @GetMapping("/{submissionId}/file")
+    public ResponseEntity<Resource> downloadFile(@PathVariable UUID assignmentId,
+                                                  @PathVariable UUID submissionId,
+                                                  Authentication authentication) {
+        SubmissionFile file = service.file(assignmentId, submissionId, authentication.getName());
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(file.fileName(), StandardCharsets.UTF_8).build().toString())
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(new FileSystemResource(file.path()));
     }
 
     @Operation(summary = "Edit a submission's text answer (before the deadline)")

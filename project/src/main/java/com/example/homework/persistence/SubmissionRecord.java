@@ -9,7 +9,8 @@ public record SubmissionRecord(
         UUID studentId,
         String textAnswer,
         String fileName,
-        Instant submittedAt) {
+        Instant submittedAt,
+        String studentUsername) {
 
     public static SubmissionRecord from(SubmissionEntity entity) {
         return new SubmissionRecord(
@@ -18,6 +19,11 @@ public record SubmissionRecord(
                 entity.getStudentId(),
                 entity.getTextAnswer(),
                 entity.getFileName(),
-                entity.getSubmittedAt());
+                entity.getSubmittedAt(),
+                null);
+    }
+
+    public SubmissionRecord withStudentUsername(String username) {
+        return new SubmissionRecord(id, assignmentId, studentId, textAnswer, fileName, submittedAt, username);
     }
 }

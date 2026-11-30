@@ -11,7 +11,8 @@ public record SubmissionResponse(
         UUID studentId,
         String textAnswer,
         String fileName,
-        Instant submittedAt) {
+        Instant submittedAt,
+        String studentUsername) {
 
     public static SubmissionResponse from(SubmissionRecord record) {
         return new SubmissionResponse(
@@ -20,6 +21,7 @@ public record SubmissionResponse(
                 record.studentId(),
                 record.textAnswer(),
                 record.fileName(),
-                record.submittedAt());
+                record.submittedAt(),
+                record.studentUsername());
     }
 }

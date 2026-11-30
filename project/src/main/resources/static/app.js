@@ -123,8 +123,6 @@
         "Войти": "Sign in",
         "Нет аккаунта?": "No account?",
         "Зарегистрироваться": "Register",
-        "Демо-аккаунты": "Demo accounts",
-        "заполнить": "fill",
         "Вход…": "Signing in...",
         "Вход не удался": "Sign-in failed",
         "Токен не получен": "Token was not received",
@@ -559,6 +557,38 @@
         toastErr(ctx || "Ошибка", msg + code);
     }
 
+    function bindSubmissionFileDownloads(host, assignmentId) {
+        $$("[data-submission-file]", host).forEach(function (button) {
+            button.addEventListener("click", function () {
+                var submissionId = button.getAttribute("data-submission-file");
+                fetch("/api/v1/assignments/" + assignmentId + "/submissions/" + submissionId + "/file", {
+                    headers: state.token ? { Authorization: "Bearer " + state.token } : {}
+                }).then(function (response) {
+                    if (!response.ok) {
+                        return response.text().then(function (text) {
+                            var data = null;
+                            try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+                            handleError({ ok: false, status: response.status, data: data }, "Не удалось скачать файл");
+                            return null;
+                        });
+                    }
+                    return response.blob().then(function (blob) {
+                        var url = URL.createObjectURL(blob);
+                        var link = document.createElement("a");
+                        link.href = url;
+                        link.download = button.getAttribute("data-file-name") || "submission";
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                    });
+                }).catch(function () {
+                    toastErr("Не удалось скачать файл", "Проверьте соединение и попробуйте ещё раз.");
+                });
+            });
+        });
+    }
+
     /* --------------------------------------------------------- auth flow */
     function saveSession(token, me) {
         state.token = token;
@@ -983,18 +1013,7 @@
             '<button class="btn btn-primary btn-block" type="submit" id="l-btn">Войти</button>' +
             "</form>" +
             '<div class="auth-alt">Нет аккаунта? <a href="#/register">Зарегистрироваться</a></div>' +
-            '<div class="dev-accounts"><b>Демо-аккаунты</b>' +
-            '<div class="acc"><span>admin / admin123</span><button type="button" data-u="admin" data-p="admin123">заполнить</button></div>' +
-            '<div class="acc"><span>teacher / teacher123</span><button type="button" data-u="teacher" data-p="teacher123">заполнить</button></div>' +
-            '<div class="acc"><span>student / student123</span><button type="button" data-u="student" data-p="student123">заполнить</button></div>' +
-            "</div></div></div>";
-
-        $$(".dev-accounts button", view).forEach(function (b) {
-            b.addEventListener("click", function () {
-                $("#l-user").value = b.dataset.u;
-                $("#l-pass").value = b.dataset.p;
-            });
-        });
+            "</div></div>";
 
         $("#login-form", view).addEventListener("submit", function (e) {
             e.preventDefault();
@@ -1302,14 +1321,24 @@
                     });
                 }
             } else if (tab === "assignments") {
-                tabBody.innerHTML = card(state.locale === "en" ? "Course assignments" : "Задания курса", courseAssignments.length
+                var assignmentContent = courseAssignments.length
                     ? '<div class="table-wrap"><table><thead><tr><th>' + (state.locale === "en" ? "Assignment" : "Задание") + "</th><th>" + (state.locale === "en" ? "Status" : "Статус") + "</th><th>" + (state.locale === "en" ? "Deadline" : "Дедлайн") + "</th><th>" + (state.locale === "en" ? "Points" : "Баллы") + "</th></tr></thead><tbody>" +
                       courseAssignments.map(function (a) {
                           return "<tr><td><a href=\"#/assignments/" + a.id + '"><b>' + esc(a.title) + "</b></a>" +
                               '<div class="small muted mono">' + esc(a.businessKey) + "</div></td>" +
                               "<td>" + statusBadge(a.status) + "</td><td>" + fmtDate(a.deadline) + "</td><td>" + (a.maxPoints || "—") + "</td></tr>";
                       }).join("") + "</tbody></table></div>"
-                    : emptyState("assignments", state.locale === "en" ? "No assignments" : "Нет заданий", state.locale === "en" ? "There are no assignments in this course." : "В этом курсе пока нет заданий."));
+                    : emptyState("assignments", state.locale === "en" ? "No assignments" : "Нет заданий", state.locale === "en" ? "There are no assignments in this course." : "В этом курсе пока нет заданий.");
+                var assignmentActions = isTeacher()
+                    ? '<button class="btn btn-primary" id="new-course-assignment">＋ Новое задание</button>'
+                    : "";
+                tabBody.innerHTML = card(
+                    state.locale === "en" ? "Course assignments" : "Задания курса",
+                    assignmentContent,
+                    assignmentActions);
+                if (isTeacher()) {
+                    bindNewAssignment(tabBody, params.id, "new-course-assignment", function () { render(); });
+                }
             } else {
                 if (isTeacher()) {
                     loadGradebook(params.id, tabBody);
@@ -1344,8 +1373,8 @@
         loadAssignments(host);
     });
 
-    function bindNewAssignment(host) {
-        $("#new-assignment").addEventListener("click", function () {
+    function bindNewAssignment(host, selectedCourseId, buttonId, onCreated) {
+        $("#" + (buttonId || "new-assignment")).addEventListener("click", function () {
             var coursesPath = isAdmin() ? "/api/v1/admin/courses" : "/api/v1/courses/teaching";
             api("GET", coursesPath).then(function (cr) {
                 if (!cr.ok) { handleError(cr, "Курсы недоступны"); return; }
@@ -1359,21 +1388,29 @@
                 formDialog({
                     title: "Новое задание", ok: "Создать",
                     fields: [
-                        { name: "businessKey", label: "Бизнес-ключ", required: true, placeholder: "HW-1001" },
+                        { name: "businessKey", label: "Бизнес-ключ", placeholder: "HW-1001", hint: "Необязательно — ключ будет создан автоматически" },
                         { name: "title", label: "Название", required: true, placeholder: "Эссе по теме…" },
                         { name: "description", label: "Описание задания", type: "textarea", maxLength: 2000, placeholder: "Что нужно выполнить" },
-                        { name: "courseId", label: "Курс", type: "select", required: !isAdmin(), options: courseOptions },
+                        { name: "courseId", label: "Курс", type: "select", required: !isAdmin(), value: selectedCourseId, options: courseOptions },
                         { name: "deadline", label: "Дедлайн", type: "datetime-local", hint: "Необязательно" },
                         { name: "maxPoints", label: "Максимум баллов", type: "number", min: 1, max: 10000, hint: "Необязательно" }
                     ]
                 }).then(function (d) {
                     if (!d) return;
-                    var body = { businessKey: d.businessKey, title: d.title, description: d.description || null };
+                    var body = {
+                        businessKey: d.businessKey || ("HW-" + uuid().replace(/-/g, "").slice(0, 12).toUpperCase()),
+                        title: d.title,
+                        description: d.description || null
+                    };
                     if (d.courseId) body.courseId = d.courseId;
                     if (d.deadline) body.deadline = new Date(d.deadline).toISOString();
                     if (d.maxPoints) body.maxPoints = d.maxPoints;
                     api("POST", "/api/v1/assignments", body).then(function (r) {
-                        if (r.ok) { toastOk("Задание создано", d.title); loadAssignments(host); }
+                        if (r.ok) {
+                            toastOk("Задание создано", d.title);
+                            if (onCreated) onCreated();
+                            else loadAssignments(host);
+                        }
                         else handleError(r, "Не удалось создать");
                     });
                 });
@@ -1469,24 +1506,30 @@
                     var mine = subs.length
                         ? '<div class="table-wrap"><table><thead><tr><th>Дата</th><th>Текст</th><th>Файл</th></tr></thead><tbody>' +
                           subs.map(function (s) {
-                              return "<tr><td>" + fmtDateTime(s.submittedAt) + "</td><td>" + esc((s.textAnswer || "").slice(0, 100)) + "</td><td>" + esc(s.fileName || "—") + "</td></tr>";
+                              return "<tr><td>" + fmtDateTime(s.submittedAt) + "</td><td>" + esc((s.textAnswer || "").slice(0, 100)) + "</td><td>" +
+                                  (s.fileName ? '<button class="btn btn-sm btn-ghost" data-submission-file="' + s.id + '" data-file-name="' + esc(s.fileName) + '">' + esc(s.fileName) + "</button>" : "—") +
+                                  "</td></tr>";
                           }).join("") + "</tbody></table></div>"
                         : emptyState("submissions", "Вы ещё не сдавали", "Отправьте решение до дедлайна.");
                     extra.innerHTML = card("Мои сдачи", mine);
+                    bindSubmissionFileDownloads(extra, a.id);
                 });
             } else if (isTeacher()) {
                 api("GET", "/api/v1/assignments/" + a.id + "/submissions/all").then(function (sr) {
                     var subs = (sr.ok && sr.data) || [];
                     var body = subs.length
-                        ? '<div class="table-wrap"><table><thead><tr><th>Хеш</th><th>Дата</th><th>Текст</th><th>Файл</th><th></th></tr></thead><tbody>' +
+                        ? '<div class="table-wrap"><table><thead><tr><th>Студент</th><th>Дата</th><th>Текст</th><th>Файл</th><th></th></tr></thead><tbody>' +
                           subs.map(function (s) {
-                              return "<tr><td class=\"mono small\">" + esc((s.id || "").slice(0, 8)) + "</td><td>" + fmtDateTime(s.submittedAt) + "</td>" +
-                                  "<td>" + esc((s.textAnswer || "").slice(0, 80)) + "</td><td>" + esc(s.fileName || "—") + "</td>" +
+                              return "<tr><td>" + esc(s.studentUsername || (s.studentId || "").slice(0, 8)) + "</td><td>" + fmtDateTime(s.submittedAt) + "</td>" +
+                                  "<td>" + esc((s.textAnswer || "").slice(0, 80)) + "</td><td>" +
+                                  (s.fileName ? '<button class="btn btn-sm btn-ghost" data-submission-file="' + s.id + '" data-file-name="' + esc(s.fileName) + '">' + esc(s.fileName) + "</button>" : "—") +
+                                  "</td>" +
                                   '<td><a class="btn btn-sm btn-accent" href="#/grading?assignment=' + a.id + '&submission=' + s.id + '">Оценить</a></td></tr>';
                           }).join("") + "</tbody></table></div>"
                         : emptyState("inbox", "Работ пока нет", "Студенты ещё не сдали это задание.");
                     extra.innerHTML = card("Все сдачи (" + subs.length + ")", body,
                         '<a class="btn btn-sm btn-primary" href="#/grading?assignment=' + a.id + '">К проверке</a>');
+                    bindSubmissionFileDownloads(extra, a.id);
 
                     var approveBtn = a.status === "CHECKED"
                         ? '<div class="card mt-2"><div class="row between wrap"><div><b>Задание проверено</b><div class="small muted">Можно финально принять.</div></div>' +
@@ -1516,7 +1559,9 @@
             var content = subs.length
                 ? '<div class="table-wrap"><table><thead><tr><th>Дата</th><th>Ответ</th><th>Файл</th><th>Оценка</th></tr></thead><tbody>' +
                   subs.map(function (s) {
-                      return "<tr><td>" + fmtDateTime(s.submittedAt) + "</td><td>" + esc(s.textAnswer || "—") + "</td><td>" + esc(s.fileName || "—") + "</td>" +
+                      return "<tr><td>" + fmtDateTime(s.submittedAt) + "</td><td>" + esc(s.textAnswer || "—") + "</td><td>" +
+                          (s.fileName ? '<button class="btn btn-sm btn-ghost" data-submission-file="' + s.id + '" data-file-name="' + esc(s.fileName) + '">' + esc(s.fileName) + "</button>" : "—") +
+                          "</td>" +
                           "<td>" + feedbackCell(params.assignmentId, s.id) + "</td></tr>";
                   }).join("") + "</tbody></table></div>"
                 : emptyState("inbox", "Сдач нет", "Вы ещё не отправляли решение.");
@@ -1526,6 +1571,7 @@
                 card("Попытки", content,
                     '<a class="btn btn-sm btn-primary" href="#/assignments/' + params.assignmentId + '/submit">Новая сдача</a>');
             hydrateFeedback(params.assignmentId);
+            bindSubmissionFileDownloads(host, params.assignmentId);
         });
     });
 
@@ -1651,13 +1697,13 @@
                 return '<div class="card mb-2" data-sub="' + s.id + '">' +
                     '<div class="row between wrap" style="align-items:flex-start">' +
                     '<div class="row gap-sm">' +
-                    '<div class="avatar sm">' + esc(initials(s.studentId ? s.studentId.slice(0, 4) : "??")) + "</div>" +
-                    '<div><div style="font-weight:600">Студент ' + esc((s.studentId || "").slice(0, 8)) + "</div>" +
+                    '<div class="avatar sm">' + esc(initials(s.studentUsername || "??")) + "</div>" +
+                    '<div><div style="font-weight:600">' + esc(s.studentUsername || ("Студент " + (s.studentId || "").slice(0, 8))) + "</div>" +
                     '<div class="small muted">' + fmtDateTime(s.submittedAt) + "</div></div></div>" +
                     '<span class="badge badge-muted mono">' + esc((s.id || "").slice(0, 8)) + "</span>" +
                     "</div>" +
                     (s.textAnswer ? '<div class="mt-2" style="background:rgba(12,6,24,.5);border:1px solid var(--glass-border);border-radius:12px;padding:14px;white-space:pre-wrap">' + esc(s.textAnswer) + "</div>" : '<p class="small muted mt-2">Без текстового ответа</p>') +
-                    (s.fileName ? '<div class="chip mt-2">📎 ' + esc(s.fileName) + "</div>" : "") +
+                    (s.fileName ? '<button class="btn btn-sm btn-ghost mt-2" data-submission-file="' + s.id + '" data-file-name="' + esc(s.fileName) + '">📎 ' + esc(s.fileName) + "</button>" : "") +
                     '<div class="row wrap gap-sm mt-2" style="border-top:1px solid var(--glass-border);padding-top:12px">' +
                     '<div class="field mb-0" style="width:120px"><label>Оценка</label>' +
                     '<input type="number" min="0" max="' + (assignment && assignment.maxPoints ? assignment.maxPoints : 100) + '" id="grade-' + s.id + '" placeholder="0"></div>' +
@@ -1671,6 +1717,7 @@
             }).join("");
 
             host.innerHTML = '<div class="card-head"><h2>Сдачи (' + subs.length + ")</h2></div>" + cardsHtml;
+            bindSubmissionFileDownloads(host, assignmentId);
 
             subs.forEach(function (s) {
                 api("GET", "/api/v1/assignments/" + assignmentId + "/submissions/" + s.id + "/feedback").then(function (r) {

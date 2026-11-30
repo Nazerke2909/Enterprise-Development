@@ -81,6 +81,16 @@ class AssignmentApiTest {
     }
 
     @Test
+    void assignedTeacherCanCreateAssignmentWithDeadline() throws Exception {
+        mvc.perform(post(URL).with(TestTokens.teacher())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"businessKey\":\"HW-DEADLINE-1\",\"title\":\"Essay\",\"courseId\":\"" +
+                                courseId + "\",\"deadline\":\"2027-01-15T12:30:00Z\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.deadline").value("2027-01-15T12:30:00Z"));
+    }
+
+    @Test
     void anonymousCreateIs401AndNothingIsStored() throws Exception {
         mvc.perform(post(URL)
                         .contentType(MediaType.APPLICATION_JSON)

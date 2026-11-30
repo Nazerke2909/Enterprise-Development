@@ -11,6 +11,7 @@ import com.example.homework.domain.ForbiddenTransition;
 import com.example.homework.domain.InvalidInviteCode;
 import com.example.homework.domain.InvalidCourseTeacher;
 import com.example.homework.domain.NotEnrolled;
+import com.example.homework.domain.SubmissionFileNotFound;
 import com.example.homework.domain.SubmissionNotFound;
 import com.example.homework.domain.TeacherAssignedToCourses;
 import com.example.homework.domain.UserNotFound;
@@ -74,6 +75,12 @@ public class ApiExceptionHandler {
 
         @ExceptionHandler(SubmissionNotFound.class)
     public ResponseEntity<ApiError> onSubmissionNotFound(SubmissionNotFound ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(SubmissionFileNotFound.class)
+    public ResponseEntity<ApiError> onSubmissionFileNotFound(
+            SubmissionFileNotFound ex, HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage(), correlationId(request));
     }
 
