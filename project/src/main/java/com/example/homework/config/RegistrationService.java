@@ -25,11 +25,16 @@ public class RegistrationService {
     /** Self-service registration always creates a STUDENT account. */
     @Transactional
     public AppUserEntity registerStudent(String username, String rawPassword) {
+        return register(username, rawPassword, Role.STUDENT);
+    }
+
+    @Transactional
+    public AppUserEntity register(String username, String rawPassword, Role role) {
         if (users.existsByUsername(username)) {
             throw new DuplicateUser(username);
         }
         AppUserEntity user = new AppUserEntity(
-                UUID.randomUUID(), username, encoder.encode(rawPassword), Role.STUDENT);
+                UUID.randomUUID(), username, encoder.encode(rawPassword), role);
         try {
             return users.saveAndFlush(user);
         } catch (DataIntegrityViolationException ex) {

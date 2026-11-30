@@ -41,6 +41,8 @@ public class AssignmentController {
                     content = @Content(schema = @Schema(implementation = AssignmentResponse.class))),
             @ApiResponse(responseCode = "400", description = "VALIDATION",
                     content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "403", description = "Teacher is not assigned to the selected course",
+                    content = @Content(schema = @Schema(implementation = ApiError.class))),
             @ApiResponse(responseCode = "401", description = "UNAUTHENTICATED",
                     content = @Content(schema = @Schema(implementation = ApiError.class))),
             @ApiResponse(responseCode = "409", description = "DUPLICATE business key",
@@ -51,7 +53,8 @@ public class AssignmentController {
                                                         Authentication authentication) {
                 AssignmentRecord created = service.register(
                         AssignmentId.newId(), request.businessKey(), request.title(),
-                        authentication.getName(), request.courseId(), request.deadline(), request.maxPoints());
+                        authentication.getName(), request.courseId(), request.deadline(),
+                        request.maxPoints(), request.description());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(created.id()).toUri();
         return ResponseEntity.created(location).body(AssignmentResponse.from(created));
@@ -118,6 +121,7 @@ public class AssignmentController {
                                      @Valid @RequestBody UpdateAssignmentRequest request,
                                      Authentication authentication) {
         return AssignmentResponse.from(service.update(
-                id, request.title(), request.deadline(), request.maxPoints(), authentication.getName()));
+                id, request.title(), request.deadline(), request.maxPoints(),
+                request.description(), authentication.getName()));
     }
 }

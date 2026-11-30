@@ -13,7 +13,8 @@ public record AssignmentRecord(
         UUID createdBy,
         UUID courseId,
         Instant deadline,
-        Integer maxPoints) {
+        Integer maxPoints,
+        String description) {
 
     public AssignmentRecord(UUID id, String businessKey, AssignmentStatus status, String title) {
         this(id, businessKey, status, title, null, null, null, null);
@@ -25,7 +26,12 @@ public record AssignmentRecord(
 
     public AssignmentRecord(UUID id, String businessKey, AssignmentStatus status, String title,
                             UUID createdBy, UUID courseId, Instant deadline) {
-        this(id, businessKey, status, title, createdBy, courseId, deadline, null);
+        this(id, businessKey, status, title, createdBy, courseId, deadline, null, null);
+    }
+
+    public AssignmentRecord(UUID id, String businessKey, AssignmentStatus status, String title,
+                            UUID createdBy, UUID courseId, Instant deadline, Integer maxPoints) {
+        this(id, businessKey, status, title, createdBy, courseId, deadline, maxPoints, null);
     }
 
     public static AssignmentRecord from(AssignmentEntity entity) {
@@ -37,6 +43,7 @@ public record AssignmentRecord(
                 entity.getCreatedBy(),
                 entity.getCourseId(),
                 entity.getDeadline(),
-                entity.getMaxPoints());
+                entity.getMaxPoints(),
+                entity.getDescription());
     }
 }

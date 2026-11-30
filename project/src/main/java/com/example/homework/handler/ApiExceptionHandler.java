@@ -9,8 +9,10 @@ import com.example.homework.domain.DuplicateAssignment;
 import com.example.homework.domain.DuplicateUser;
 import com.example.homework.domain.ForbiddenTransition;
 import com.example.homework.domain.InvalidInviteCode;
+import com.example.homework.domain.InvalidCourseTeacher;
 import com.example.homework.domain.NotEnrolled;
 import com.example.homework.domain.SubmissionNotFound;
+import com.example.homework.domain.TeacherAssignedToCourses;
 import com.example.homework.domain.UserNotFound;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -83,6 +85,17 @@ public class ApiExceptionHandler {
     @ExceptionHandler(CannotModifySelf.class)
     public ResponseEntity<ApiError> onCannotModifySelf(CannotModifySelf ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, "CANNOT_MODIFY_SELF", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(InvalidCourseTeacher.class)
+    public ResponseEntity<ApiError> onInvalidCourseTeacher(InvalidCourseTeacher ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "INVALID_COURSE_TEACHER", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(TeacherAssignedToCourses.class)
+    public ResponseEntity<ApiError> onTeacherAssignedToCourses(TeacherAssignedToCourses ex,
+                                                               HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, "TEACHER_ASSIGNED_TO_COURSES", ex.getMessage(), correlationId(request));
     }
 
     @ExceptionHandler(InvalidInviteCode.class)

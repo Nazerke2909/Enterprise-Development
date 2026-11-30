@@ -78,6 +78,21 @@
         "Редактировать": "Edit",
         "Создать": "Create",
         "Добавить": "Add",
+        "Добавить пользователя": "Add user",
+        "Пользователь создан": "User created",
+        "Создать пользователя": "Create user",
+        "Добавить курс": "Add course",
+        "Создать курс": "Create course",
+        "Нет назначенных курсов": "No assigned courses",
+        "Назначьте курс этому преподавателю в админ-панели.": "Assign a course to this teacher in the admin panel.",
+        "Описание задания": "Assignment description",
+        "Создавайте и редактируйте задания, привязывайте их к курсам.": "Create and edit assignments for your assigned courses.",
+        "Не назначен": "Unassigned",
+        "Назначить преподавателя": "Assign teacher",
+        "Сменить преподавателя": "Change teacher",
+        "Преподаватель назначен": "Teacher assigned",
+        "Преподаватель снят": "Teacher unassigned",
+        "Сначала создайте пользователя с ролью TEACHER.": "Create a user with the TEACHER role first.",
         "Закрыть": "Close",
         "Поиск": "Search",
         "Фильтр": "Filter",
@@ -103,6 +118,7 @@
         "Войдите, чтобы продолжить работу": "Sign in to continue",
         "Имя пользователя": "Username",
         "например, student": "for example, student",
+        "например, teacher": "for example, teacher",
         "Пароль": "Password",
         "Войти": "Sign in",
         "Нет аккаунта?": "No account?",
@@ -886,7 +902,8 @@
                 var id = "f_" + f.name;
                 var control;
                 if (f.type === "select") {
-                    control = '<select id="' + id + '" name="' + f.name + '">' +
+                    control = '<select id="' + id + '" name="' + f.name + '"' +
+                        (f.required ? " required" : "") + ">" +
                         (f.options || []).map(function (o) {
                             var ov = o.value !== undefined ? o.value : o;
                             var ol = o.label !== undefined ? o.label : o;
@@ -930,6 +947,7 @@
                 resolve(result);
             });
             root.appendChild(backdrop);
+            applyLocale(backdrop);
             var first = $("input,textarea,select", backdrop);
             if (first) setTimeout(function () { first.focus(); }, 60);
         });
@@ -1326,20 +1344,29 @@
 
     function bindNewAssignment(host) {
         $("#new-assignment").addEventListener("click", function () {
-            api("GET", "/api/v1/courses").then(function (cr) {
-                var courses = (cr.ok && cr.data) || [];
+            var coursesPath = isAdmin() ? "/api/v1/admin/courses" : "/api/v1/courses/teaching";
+            api("GET", coursesPath).then(function (cr) {
+                if (!cr.ok) { handleError(cr, "Курсы недоступны"); return; }
+                var courses = cr.data || [];
+                if (!isAdmin() && !courses.length) {
+                    toastErr("Нет назначенных курсов", "Назначьте курс этому преподавателю в админ-панели.");
+                    return;
+                }
+                var courseOptions = courses.map(function (c) { return { value: c.id, label: c.title }; });
+                if (isAdmin()) courseOptions.unshift({ value: "", label: "— без курса —" });
                 formDialog({
                     title: "Новое задание", ok: "Создать",
                     fields: [
                         { name: "businessKey", label: "Бизнес-ключ", required: true, placeholder: "HW-1001" },
                         { name: "title", label: "Название", required: true, placeholder: "Эссе по теме…" },
-                        { name: "courseId", label: "Курс", type: "select", options: [{ value: "", label: "— без курса —" }].concat(courses.map(function (c) { return { value: c.id, label: c.title }; })) },
+                        { name: "description", label: "Описание задания", type: "textarea", placeholder: "Что нужно выполнить" },
+                        { name: "courseId", label: "Курс", type: "select", required: !isAdmin(), options: courseOptions },
                         { name: "deadline", label: "Дедлайн", type: "datetime-local", hint: "Необязательно" },
                         { name: "maxPoints", label: "Максимум баллов", type: "number", min: 1, max: 10000, hint: "Необязательно" }
                     ]
                 }).then(function (d) {
                     if (!d) return;
-                    var body = { businessKey: d.businessKey, title: d.title };
+                    var body = { businessKey: d.businessKey, title: d.title, description: d.description || null };
                     if (d.courseId) body.courseId = d.courseId;
                     if (d.deadline) body.deadline = new Date(d.deadline).toISOString();
                     if (d.maxPoints) body.maxPoints = d.maxPoints;
@@ -1378,7 +1405,8 @@
                 '<div class="table-wrap"><table><thead><tr><th>Задание</th><th>Курс</th><th>Статус</th><th>Дедлайн</th><th>Баллы</th><th></th></tr></thead><tbody>' +
                 filtered.map(function (a) {
                     return "<tr><td><a href=\"#/assignments/" + a.id + '"><b>' + esc(a.title) + "</b></a>" +
-                        '<div class="small muted mono">' + esc(a.businessKey) + "</div></td>" +
+                        '<div class="small muted mono">' + esc(a.businessKey) + "</div>" +
+                        (a.description ? '<div class="small muted">' + esc(a.description.slice(0, 100)) + "</div>" : "") + "</td>" +
                         "<td>" + esc(cMap[a.courseId] || "—") + "</td>" +
                         "<td>" + statusBadge(a.status) + "</td>" +
                         "<td>" + fmtDate(a.deadline) + (a.deadline ? '<div class="small muted">' + relative(a.deadline) + "</div>" : "") + "</td>" +
@@ -1427,7 +1455,10 @@
                 '<a class="btn btn-ghost" href="#/submissions/' + a.id + '">Мои сдачи</a>' +
                 "</div></div></div>";
 
-            host.innerHTML = header + '<div id="assign-extra"></div>';
+            var description = a.description
+                ? card("Описание задания", '<p class="soft" style="white-space:pre-wrap">' + esc(a.description) + "</p>")
+                : "";
+            host.innerHTML = header + description + '<div id="assign-extra"></div>';
             var extra = $("#assign-extra");
 
             if (isStudent()) {
@@ -1925,7 +1956,29 @@
                             : '<button class="btn btn-sm btn-danger" data-block="' + u.id + '">Блокировать</button>') +
                         "</div></td></tr>";
                 }).join("") + "</tbody></table></div>";
-            host.innerHTML = '<div class="card"><div class="card-head"><h2>Пользователи (' + users.length + ")</h2></div>" + table + "</div>";
+            host.innerHTML = '<div class="card"><div class="card-head"><h2>Пользователи (' + users.length + ")</h2>" +
+                '<div class="spacer"></div><button class="btn btn-sm btn-primary" id="admin-add-user">Добавить пользователя</button></div>' +
+                table + "</div>";
+            applyLocale(host);
+
+            $("#admin-add-user", host).addEventListener("click", function () {
+                formDialog({
+                    title: "Создать пользователя", ok: "Создать",
+                    fields: [
+                        { name: "username", label: "Имя пользователя", required: true, placeholder: "например, teacher" },
+                        { name: "password", label: "Пароль", type: "password", required: true },
+                        { name: "role", label: "Роль", type: "select", options: ["STUDENT", "TEACHER", "ADMIN"] }
+                    ]
+                }).then(function (data) {
+                    if (!data) return;
+                    api("POST", "/api/v1/admin/users", data).then(function (r) {
+                        if (r.ok) {
+                            toastOk("Пользователь создан", data.username);
+                            renderAdminUsers(host);
+                        } else handleError(r, "Ошибка");
+                    });
+                });
+            });
 
             $$("[data-block]", host).forEach(function (b) {
                 b.addEventListener("click", function () {
@@ -1964,17 +2017,90 @@
 
     function renderAdminCourses(host) {
         loading(host);
-        api("GET", "/api/v1/admin/courses").then(function (res) {
+        Promise.all([
+            api("GET", "/api/v1/admin/courses"),
+            api("GET", "/api/v1/admin/users")
+        ]).then(function (results) {
+            var res = results[0];
+            var usersRes = results[1];
             if (!res.ok) { handleError(res, "Недоступно"); host.innerHTML = ""; return; }
+            if (!usersRes.ok) { handleError(usersRes, "Недоступно"); host.innerHTML = ""; return; }
             var courses = res.data || [];
-            if (!courses.length) { host.innerHTML = '<div class="card">' + emptyState("courses", "Курсов нет", "На платформе ещё нет курсов.") + "</div>"; return; }
-            var table = '<div class="table-wrap"><table><thead><tr><th>Курс</th><th>Описание</th><th>Код</th><th>Создан</th><th></th></tr></thead><tbody>' +
-                courses.map(function (c) {
-                    return "<tr><td><b>" + esc(c.title) + "</b></td><td class=\"small muted\">" + esc((c.description || "").slice(0, 60)) + "</td>" +
-                        "<td><span class=\"chip mono\">" + esc(c.inviteCode) + "</span></td><td class=\"small muted\">" + fmtDate(c.createdAt) + "</td>" +
-                        '<td><button class="btn btn-sm btn-danger" data-del="' + c.id + '">Удалить</button></td></tr>';
-                }).join("") + "</tbody></table></div>";
-            host.innerHTML = '<div class="card"><div class="card-head"><h2>Все курсы (' + courses.length + ")</h2></div>" + table + "</div>";
+            var teachers = (usersRes.data || []).filter(function (u) { return u.role === "TEACHER"; });
+            var teacherNames = {};
+            teachers.forEach(function (teacher) { teacherNames[teacher.id] = teacher.username; });
+            var table = courses.length
+                ? '<div class="table-wrap"><table><thead><tr><th>Курс</th><th>Описание</th><th>Преподаватель</th><th>Код</th><th>Создан</th><th></th></tr></thead><tbody>' +
+                    courses.map(function (c) {
+                        var teacher = c.teacherId ? teacherNames[c.teacherId] : null;
+                        return "<tr><td><b>" + esc(c.title) + "</b></td><td class=\"small muted\">" + esc((c.description || "").slice(0, 60)) + "</td>" +
+                            "<td>" + esc(teacher || "Не назначен") + "</td>" +
+                            "<td><span class=\"chip mono\">" + esc(c.inviteCode) + "</span></td><td class=\"small muted\">" + fmtDate(c.createdAt) + "</td>" +
+                            '<td><div class="td-actions"><button class="btn btn-sm btn-ghost" data-teacher="' + c.id + '">' +
+                            (teacher ? "Сменить преподавателя" : "Назначить преподавателя") + '</button>' +
+                            '<button class="btn btn-sm btn-danger" data-del="' + c.id + '">Удалить</button></div></td></tr>';
+                    }).join("") + "</tbody></table></div>"
+                : emptyState("courses", "Курсов нет", "На платформе ещё нет курсов.");
+            host.innerHTML = '<div class="card"><div class="card-head"><h2>Все курсы (' + courses.length + ")</h2>" +
+                '<div class="spacer"></div><button class="btn btn-sm btn-primary" id="admin-add-course">Добавить курс</button></div>' +
+                table + "</div>";
+            applyLocale(host);
+            $$("[data-teacher]", host).forEach(function (b) {
+                var course = courses.find(function (item) { return item.id === b.dataset.teacher; });
+                b.addEventListener("click", function () {
+                    if (!teachers.length) {
+                        toastErr("Нет преподавателей", "Сначала создайте пользователя с ролью TEACHER.");
+                        return;
+                    }
+                    formDialog({
+                        title: course.teacherId ? "Сменить преподавателя" : "Назначить преподавателя",
+                        ok: "Сохранить",
+                        fields: [{
+                            name: "teacherId",
+                            label: "Преподаватель",
+                            type: "select",
+                            value: course.teacherId || "",
+                            options: [{ value: "", label: "Не назначен" }].concat(teachers.map(function (teacher) {
+                                return { value: teacher.id, label: teacher.username };
+                            }))
+                        }]
+                    }).then(function (data) {
+                        if (!data) return;
+                        api("PUT", "/api/v1/admin/courses/" + course.id + "/teacher", {
+                            teacherId: data.teacherId || null
+                        }).then(function (r) {
+                            if (r.ok) {
+                                if (data.teacherId) {
+                                    toastOk("Преподаватель назначен", teacherNames[data.teacherId] || "");
+                                } else {
+                                    toastOk("Преподаватель снят");
+                                }
+                                renderAdminCourses(host);
+                            } else handleError(r, "Ошибка");
+                        });
+                    });
+                });
+            });
+            $("#admin-add-course", host).addEventListener("click", function () {
+                formDialog({
+                    title: "Создать курс", ok: "Создать",
+                    fields: [
+                        { name: "title", label: "Название", required: true, placeholder: "Algebra 101" },
+                        { name: "description", label: "Описание", type: "textarea", placeholder: "Кратко о курсе" }
+                    ]
+                }).then(function (data) {
+                    if (!data) return;
+                    api("POST", "/api/v1/courses", {
+                        title: data.title,
+                        description: data.description || null
+                    }).then(function (r) {
+                        if (r.ok) {
+                            toastOk("Курс создан", data.title);
+                            renderAdminCourses(host);
+                        } else handleError(r, "Ошибка");
+                    });
+                });
+            });
             $$("[data-del]", host).forEach(function (b) {
                 b.addEventListener("click", function () {
                     confirmDialog({ title: "Удалить курс?", message: "Действие необратимо.", ok: "Удалить", danger: true }).then(function (ok) {

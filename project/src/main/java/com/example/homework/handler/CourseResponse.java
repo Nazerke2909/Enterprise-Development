@@ -11,6 +11,7 @@ public record CourseResponse(
         String description,
         String inviteCode,
         UUID createdBy,
+        UUID teacherId,
         Instant createdAt,
         boolean enrolled) {
 
@@ -21,6 +22,7 @@ public record CourseResponse(
                 record.description(),
                 record.inviteCode(),
                 record.createdBy(),
+                record.teacherId(),
                 record.createdAt(),
                 enrolled);
     }

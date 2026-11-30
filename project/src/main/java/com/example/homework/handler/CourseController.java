@@ -53,6 +53,14 @@ public class CourseController {
                 .toList();
     }
 
+    @Operation(summary = "List courses assigned to the caller as teacher")
+    @GetMapping("/teaching")
+    public List<CourseResponse> teaching(Authentication authentication) {
+        return service.findTeaching(authentication.getName()).stream()
+                .map(c -> CourseResponse.from(c, false))
+                .toList();
+    }
+
     @Operation(summary = "Read a course by UUID")
     @GetMapping("/{id}")
     public CourseResponse get(@PathVariable UUID id, Authentication authentication) {

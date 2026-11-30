@@ -13,7 +13,8 @@ public record AssignmentResponse(
         UUID createdBy,
         UUID courseId,
         Instant deadline,
-        Integer maxPoints) {
+        Integer maxPoints,
+        String description) {
 
     public static AssignmentResponse from(AssignmentRecord record) {
         return new AssignmentResponse(
@@ -24,6 +25,7 @@ public record AssignmentResponse(
                 record.createdBy(),
                 record.courseId(),
                 record.deadline(),
-                record.maxPoints());
+                record.maxPoints(),
+                record.description());
     }
 }

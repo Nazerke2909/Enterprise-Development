@@ -28,5 +28,9 @@ public record CreateAssignmentRequest(
         @Schema(description = "Optional maximum points for the assignment", example = "100")
         @Min(value = 1, message = "must be at least 1")
         @Max(value = 10000, message = "must be at most 10000")
-        Integer maxPoints) {
+        Integer maxPoints,
+
+        @Schema(description = "Optional assignment description", maxLength = 2000)
+        @Size(max = 2000, message = "size must be between 0 and 2000")
+        String description) {
 }
