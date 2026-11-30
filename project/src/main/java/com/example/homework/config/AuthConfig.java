@@ -26,7 +26,8 @@ public class AuthConfig {
                 .map(user -> User.withUsername(user.getUsername())
                         .password(user.getPasswordHash())
                         .roles(user.getRole().name())
-                        .disabled(user.isBlocked())
+                        .disabled(user.isBlocked() || (user.getRole() == com.example.homework.domain.Role.STUDENT
+                                && !user.isEmailVerified()))
                         .accountLocked(user.isBlocked())
                         .build())
                 .orElseThrow(() -> new UsernameNotFoundException(username));

@@ -137,7 +137,9 @@ bearer token unless stated).
 
 | Feature | Endpoint |
 |---------|----------|
-| Регистрация (self-service) | `POST /api/v1/auth/register` (public) — creates a STUDENT |
+| Регистрация (self-service) | `POST /api/v1/auth/register` (public) — creates an unverified STUDENT |
+| Подтверждение email | `POST /api/v1/auth/verify-email` `{ "email": "...", "code": "123456" }` |
+| Повторная отправка кода | `POST /api/v1/auth/resend-verification` `{ "email": "..." }` |
 | Авторизация | `POST /api/v1/auth/login` (public) |
 | Просмотр доступных курсов | `GET /api/v1/courses` (with `enrolled` flag), `GET /api/v1/courses/{id}` |
 | Мои курсы | `GET /api/v1/courses/mine` |

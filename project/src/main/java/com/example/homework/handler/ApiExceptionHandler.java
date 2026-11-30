@@ -9,9 +9,16 @@ import com.example.homework.domain.DuplicateAssignment;
 import com.example.homework.domain.DuplicateUser;
 import com.example.homework.domain.ForbiddenTransition;
 import com.example.homework.domain.InvalidInviteCode;
+import com.example.homework.domain.InvalidCourseTeacher;
+import com.example.homework.domain.InvalidVerificationCode;
 import com.example.homework.domain.NotEnrolled;
+import com.example.homework.domain.SubmissionFileNotFound;
 import com.example.homework.domain.SubmissionNotFound;
+import com.example.homework.domain.TeacherAssignedToCourses;
 import com.example.homework.domain.UserNotFound;
+import com.example.homework.domain.VerificationAttemptsExceeded;
+import com.example.homework.domain.VerificationCooldown;
+import com.example.homework.domain.VerificationExpired;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -75,6 +82,12 @@ public class ApiExceptionHandler {
         return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage(), correlationId(request));
     }
 
+    @ExceptionHandler(SubmissionFileNotFound.class)
+    public ResponseEntity<ApiError> onSubmissionFileNotFound(
+            SubmissionFileNotFound ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage(), correlationId(request));
+    }
+
     @ExceptionHandler(UserNotFound.class)
     public ResponseEntity<ApiError> onUserNotFound(UserNotFound ex, HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage(), correlationId(request));
@@ -83,6 +96,17 @@ public class ApiExceptionHandler {
     @ExceptionHandler(CannotModifySelf.class)
     public ResponseEntity<ApiError> onCannotModifySelf(CannotModifySelf ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, "CANNOT_MODIFY_SELF", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(InvalidCourseTeacher.class)
+    public ResponseEntity<ApiError> onInvalidCourseTeacher(InvalidCourseTeacher ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "INVALID_COURSE_TEACHER", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(TeacherAssignedToCourses.class)
+    public ResponseEntity<ApiError> onTeacherAssignedToCourses(TeacherAssignedToCourses ex,
+                                                               HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, "TEACHER_ASSIGNED_TO_COURSES", ex.getMessage(), correlationId(request));
     }
 
     @ExceptionHandler(InvalidInviteCode.class)
@@ -108,6 +132,30 @@ public class ApiExceptionHandler {
     @ExceptionHandler(DuplicateUser.class)
     public ResponseEntity<ApiError> onDuplicateUser(DuplicateUser ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, "DUPLICATE_USER", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(InvalidVerificationCode.class)
+    public ResponseEntity<ApiError> onInvalidVerificationCode(InvalidVerificationCode ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "INVALID_VERIFICATION_CODE", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(VerificationExpired.class)
+    public ResponseEntity<ApiError> onVerificationExpired(VerificationExpired ex, HttpServletRequest request) {
+        return build(HttpStatus.GONE, "VERIFICATION_EXPIRED", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(VerificationAttemptsExceeded.class)
+    public ResponseEntity<ApiError> onVerificationAttemptsExceeded(
+            VerificationAttemptsExceeded ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, "VERIFICATION_ATTEMPTS_EXCEEDED",
+                ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(VerificationCooldown.class)
+    public ResponseEntity<ApiError> onVerificationCooldown(
+            VerificationCooldown ex, HttpServletRequest request) {
+        return build(HttpStatus.TOO_MANY_REQUESTS, "VERIFICATION_COOLDOWN",
+                ex.getMessage(), correlationId(request));
     }
 
     @ExceptionHandler(DuplicateAssignment.class)

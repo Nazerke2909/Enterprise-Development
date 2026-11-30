@@ -3,9 +3,15 @@ package com.example.homework.config;
 import com.example.homework.domain.AssignmentStatus;
 import com.example.homework.domain.DeadlineExceeded;
 import com.example.homework.domain.NotEnrolled;
+import com.example.homework.domain.Role;
+import com.example.homework.domain.CourseNotFound;
+import com.example.homework.domain.SubmissionFileNotFound;
 import com.example.homework.domain.SubmissionNotFound;
 import com.example.homework.persistence.AssignmentEntity;
 import com.example.homework.persistence.AssignmentRepository;
+import com.example.homework.persistence.AppUserEntity;
+import com.example.homework.persistence.CourseEntity;
+import com.example.homework.persistence.CourseRepository;
 import com.example.homework.persistence.EnrollmentRepository;
 import com.example.homework.persistence.SubmissionEntity;
 import com.example.homework.persistence.SubmissionFeedbackEntity;
@@ -14,6 +20,7 @@ import com.example.homework.persistence.SubmissionRecord;
 import com.example.homework.persistence.SubmissionRepository;
 import com.example.homework.persistence.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,8 +31,10 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.Map;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class SubmissionService {
@@ -33,6 +42,7 @@ public class SubmissionService {
     private final SubmissionRepository submissions;
     private final SubmissionFeedbackRepository feedback;
     private final AssignmentRepository assignments;
+    private final CourseRepository courses;
     private final EnrollmentRepository enrollments;
     private final UserRepository users;
     private final NotificationService notifications;
@@ -41,6 +51,7 @@ public class SubmissionService {
     public SubmissionService(SubmissionRepository submissions,
                              SubmissionFeedbackRepository feedback,
                              AssignmentRepository assignments,
+                             CourseRepository courses,
                              EnrollmentRepository enrollments,
                              UserRepository users,
                              NotificationService notifications,
@@ -48,6 +59,7 @@ public class SubmissionService {
         this.submissions = submissions;
         this.feedback = feedback;
         this.assignments = assignments;
+        this.courses = courses;
         this.enrollments = enrollments;
         this.users = users;
         this.notifications = notifications;
@@ -120,9 +132,45 @@ public class SubmissionService {
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     @Transactional(readOnly = true)
     public List<SubmissionRecord> allForAssignment(UUID assignmentId, String actor) {
-        loadAssignment(assignmentId);
-        return submissions.findAllByAssignmentIdOrderBySubmittedAtDesc(assignmentId)
-                .stream().map(SubmissionRecord::from).toList();
+        AssignmentEntity assignment = loadAssignment(assignmentId);
+        requireInstructorAccess(assignment, actor);
+        List<SubmissionEntity> records = submissions.findAllByAssignmentIdOrderBySubmittedAtDesc(assignmentId);
+        Map<UUID, String> usernames = users.findAllById(records.stream()
+                        .map(SubmissionEntity::getStudentId).distinct().toList())
+                .stream().collect(Collectors.toMap(
+                        user -> user.getId(), user -> user.getUsername()));
+        return records.stream()
+                .map(record -> SubmissionRecord.from(record)
+                        .withStudentUsername(usernames.get(record.getStudentId())))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public SubmissionFile file(UUID assignmentId, UUID submissionId, String actor) {
+        SubmissionEntity submission = submissions.findById(submissionId)
+                .filter(row -> row.getAssignmentId().equals(assignmentId))
+                .orElseThrow(() -> new SubmissionNotFound(submissionId.toString()));
+        AppUserEntity user = users.findByUsername(actor)
+                .orElseThrow(() -> new AccessDeniedException("authenticated user not found"));
+        if (user.getRole() == Role.STUDENT) {
+            if (!submission.getStudentId().equals(user.getId())) {
+                throw new AccessDeniedException("submission belongs to another student");
+            }
+        } else if (user.getRole() == Role.TEACHER || user.getRole() == Role.ADMIN) {
+            requireInstructorAccess(loadAssignment(assignmentId), actor);
+        } else {
+            throw new AccessDeniedException("submission file access is not allowed");
+        }
+
+        if (submission.getFilePath() == null || submission.getFileName() == null) {
+            throw new SubmissionFileNotFound();
+        }
+        Path courseDirectory = storageDir.resolve(assignmentId.toString()).toAbsolutePath().normalize();
+        Path file = Path.of(submission.getFilePath()).toAbsolutePath().normalize();
+        if (!file.startsWith(courseDirectory) || !Files.isRegularFile(file)) {
+            throw new SubmissionFileNotFound();
+        }
+        return new SubmissionFile(file, submission.getFileName());
     }
 
     /** Teacher grades / comments a submission; notifies the student. */
@@ -193,6 +241,28 @@ public class SubmissionService {
         return users.findByUsername(username)
                 .map(u -> u.getId())
                 .orElseThrow(() -> new NotEnrolled());
+    }
+
+    private void requireInstructorAccess(AssignmentEntity assignment, String actor) {
+        AppUserEntity user = users.findByUsername(actor)
+                .orElseThrow(() -> new AccessDeniedException("authenticated user not found"));
+        if (user.getRole() == Role.ADMIN) {
+            return;
+        }
+        if (user.getRole() != Role.TEACHER) {
+            throw new AccessDeniedException("teacher role required");
+        }
+        if (assignment.getCourseId() == null) {
+            if (!user.getId().equals(assignment.getCreatedBy())) {
+                throw new AccessDeniedException("assignment is not owned by this teacher");
+            }
+            return;
+        }
+        CourseEntity course = courses.findById(assignment.getCourseId())
+                .orElseThrow(() -> new CourseNotFound(assignment.getCourseId().toString()));
+        if (!user.getId().equals(course.getTeacherId())) {
+            throw new AccessDeniedException("teacher is not assigned to this course");
+        }
     }
 
     /** The student must be enrolled in the assignment's course (assignments without a course are open). */

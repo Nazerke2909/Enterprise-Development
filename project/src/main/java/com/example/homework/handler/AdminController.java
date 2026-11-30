@@ -3,7 +3,6 @@ package com.example.homework.handler;
 import com.example.homework.config.AdminService;
 import com.example.homework.domain.Role;
 import com.example.homework.persistence.AppUserEntity;
-import com.example.homework.persistence.CourseRecord;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -18,6 +17,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -30,9 +30,9 @@ import java.util.UUID;
  * Administration endpoints, all restricted to the ADMIN role.
  *
  * <ul>
- *   <li>User management: list, block, unblock</li>
+ *   <li>User management: create, list, block, unblock</li>
  *   <li>Role assignment</li>
- *   <li>Course management: list all, delete</li>
+ *   <li>Course management: create, list all, assign teacher, delete</li>
  *   <li>Platform statistics</li>
  *   <li>Recent system logs</li>
  * </ul>
@@ -59,6 +59,23 @@ public class AdminController {
     @GetMapping("/users")
     public List<AdminUserResponse> listUsers() {
         return service.listUsers().stream().map(AdminUserResponse::from).toList();
+    }
+
+    @Operation(summary = "Create a user with a selected role (ADMIN only)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Created",
+                    content = @Content(schema = @Schema(implementation = AdminUserResponse.class))),
+            @ApiResponse(responseCode = "400", description = "VALIDATION",
+                    content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "409", description = "DUPLICATE_USER",
+                    content = @Content(schema = @Schema(implementation = ApiError.class)))
+    })
+    @PostMapping(path = "/users", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<AdminUserResponse> createUser(
+            @Valid @RequestBody CreateAdminUserRequest request) {
+        AppUserEntity user = service.createUser(
+                request.username(), request.password(), Role.valueOf(request.role()));
+        return ResponseEntity.status(201).body(AdminUserResponse.from(user));
     }
 
     @Operation(summary = "Block a user so they can no longer sign in (ADMIN only)")
@@ -118,6 +135,20 @@ public class AdminController {
         return service.listAllCourses().stream()
                 .map(c -> CourseResponse.from(c, false))
                 .toList();
+    }
+
+    @Operation(summary = "Assign or unassign a course teacher (ADMIN only)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Teacher assigned"),
+            @ApiResponse(responseCode = "400", description = "INVALID_COURSE_TEACHER",
+                    content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "404", description = "Course or user not found",
+                    content = @Content(schema = @Schema(implementation = ApiError.class)))
+    })
+    @PutMapping(path = "/courses/{id}/teacher", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public CourseResponse assignCourseTeacher(@PathVariable UUID id,
+                                              @Valid @RequestBody AssignCourseTeacherRequest request) {
+        return CourseResponse.from(service.assignCourseTeacher(id, request.teacherId()), false);
     }
 
     @Operation(summary = "Delete a course (ADMIN only)")

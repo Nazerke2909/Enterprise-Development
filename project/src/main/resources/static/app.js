@@ -78,6 +78,21 @@
         "Редактировать": "Edit",
         "Создать": "Create",
         "Добавить": "Add",
+        "Добавить пользователя": "Add user",
+        "Пользователь создан": "User created",
+        "Создать пользователя": "Create user",
+        "Добавить курс": "Add course",
+        "Создать курс": "Create course",
+        "Нет назначенных курсов": "No assigned courses",
+        "Назначьте курс этому преподавателю в админ-панели.": "Assign a course to this teacher in the admin panel.",
+        "Описание задания": "Assignment description",
+        "Создавайте и редактируйте задания, привязывайте их к курсам.": "Create and edit assignments for your assigned courses.",
+        "Не назначен": "Unassigned",
+        "Назначить преподавателя": "Assign teacher",
+        "Сменить преподавателя": "Change teacher",
+        "Преподаватель назначен": "Teacher assigned",
+        "Преподаватель снят": "Teacher unassigned",
+        "Сначала создайте пользователя с ролью TEACHER.": "Create a user with the TEACHER role first.",
         "Закрыть": "Close",
         "Поиск": "Search",
         "Фильтр": "Filter",
@@ -103,12 +118,11 @@
         "Войдите, чтобы продолжить работу": "Sign in to continue",
         "Имя пользователя": "Username",
         "например, student": "for example, student",
+        "например, teacher": "for example, teacher",
         "Пароль": "Password",
         "Войти": "Sign in",
         "Нет аккаунта?": "No account?",
         "Зарегистрироваться": "Register",
-        "Демо-аккаунты": "Demo accounts",
-        "заполнить": "fill",
         "Вход…": "Signing in...",
         "Вход не удался": "Sign-in failed",
         "Токен не получен": "Token was not received",
@@ -543,6 +557,38 @@
         toastErr(ctx || "Ошибка", msg + code);
     }
 
+    function bindSubmissionFileDownloads(host, assignmentId) {
+        $$("[data-submission-file]", host).forEach(function (button) {
+            button.addEventListener("click", function () {
+                var submissionId = button.getAttribute("data-submission-file");
+                fetch("/api/v1/assignments/" + assignmentId + "/submissions/" + submissionId + "/file", {
+                    headers: state.token ? { Authorization: "Bearer " + state.token } : {}
+                }).then(function (response) {
+                    if (!response.ok) {
+                        return response.text().then(function (text) {
+                            var data = null;
+                            try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+                            handleError({ ok: false, status: response.status, data: data }, "Не удалось скачать файл");
+                            return null;
+                        });
+                    }
+                    return response.blob().then(function (blob) {
+                        var url = URL.createObjectURL(blob);
+                        var link = document.createElement("a");
+                        link.href = url;
+                        link.download = button.getAttribute("data-file-name") || "submission";
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                    });
+                }).catch(function () {
+                    toastErr("Не удалось скачать файл", "Проверьте соединение и попробуйте ещё раз.");
+                });
+            });
+        });
+    }
+
     /* --------------------------------------------------------- auth flow */
     function saveSession(token, me) {
         state.token = token;
@@ -631,7 +677,7 @@
         location.hash = path;
     }
 
-    function isPublic(path) { return path === "/login" || path === "/register"; }
+    function isPublic(path) { return path === "/login" || path === "/register" || path === "/verify-email"; }
 
     function render() {
         closeMobileNav();
@@ -944,14 +990,17 @@
                 var id = "f_" + f.name;
                 var control;
                 if (f.type === "select") {
-                    control = '<select id="' + id + '" name="' + f.name + '">' +
+                    control = '<select id="' + id + '" name="' + f.name + '"' +
+                        (f.required ? " required" : "") + ">" +
                         (f.options || []).map(function (o) {
                             var ov = o.value !== undefined ? o.value : o;
                             var ol = o.label !== undefined ? o.label : o;
                             return '<option value="' + esc(ov) + '"' + (String(f.value) === String(ov) ? " selected" : "") + ">" + esc(ol) + "</option>";
                         }).join("") + "</select>";
                 } else if (f.type === "textarea") {
-                    control = '<textarea id="' + id + '" name="' + f.name + '" placeholder="' + esc(f.placeholder || "") + '">' + esc(f.value || "") + "</textarea>";
+                    control = '<textarea id="' + id + '" name="' + f.name + '" placeholder="' + esc(f.placeholder || "") + '"' +
+                        (f.maxLength !== undefined ? ' maxlength="' + esc(f.maxLength) + '"' : "") + ">" +
+                        esc(f.value || "") + "</textarea>";
                 } else {
                     control = '<input id="' + id + '" name="' + f.name + '" type="' + (f.type || "text") + '"' +
                         (f.value !== undefined ? ' value="' + esc(f.value) + '"' : "") +
@@ -988,6 +1037,7 @@
                 resolve(result);
             });
             root.appendChild(backdrop);
+            applyLocale(backdrop);
             var first = $("input,textarea,select", backdrop);
             if (first) setTimeout(function () { first.focus(); }, 60);
         });
@@ -1014,25 +1064,14 @@
             '<div class="auth-brand"><div class="brand-logo brand-logo-q">Q</div>' +
             "<h1>С возвращением</h1><p>Войдите, чтобы продолжить работу</p></div>" +
             '<form id="login-form">' +
-            '<div class="field"><label for="l-user">Имя пользователя</label>' +
-            '<input id="l-user" type="text" autocomplete="username" placeholder="например, student" required></div>' +
+            '<div class="field"><label for="l-user">Email</label>' +
+            '<input id="l-user" type="email" autocomplete="email" placeholder="student@example.com" required></div>' +
             '<div class="field"><label for="l-pass">Пароль</label>' +
             '<input id="l-pass" type="password" autocomplete="current-password" placeholder="••••••••" required></div>' +
             '<button class="btn btn-primary btn-block" type="submit" id="l-btn">Войти</button>' +
             "</form>" +
             '<div class="auth-alt">Нет аккаунта? <a href="#/register">Зарегистрироваться</a></div>' +
-            '<div class="dev-accounts"><b>Демо-аккаунты</b>' +
-            '<div class="acc"><span>admin / admin123</span><button type="button" data-u="admin" data-p="admin123">заполнить</button></div>' +
-            '<div class="acc"><span>teacher / teacher123</span><button type="button" data-u="teacher" data-p="teacher123">заполнить</button></div>' +
-            '<div class="acc"><span>student / student123</span><button type="button" data-u="student" data-p="student123">заполнить</button></div>' +
-            "</div></div></div>";
-
-        $$(".dev-accounts button", view).forEach(function (b) {
-            b.addEventListener("click", function () {
-                $("#l-user").value = b.dataset.u;
-                $("#l-pass").value = b.dataset.p;
-            });
-        });
+            "</div></div>";
 
         $("#login-form", view).addEventListener("submit", function (e) {
             e.preventDefault();
@@ -1065,8 +1104,8 @@
             '<div class="auth-brand"><div class="brand-logo brand-logo-q">Q</div>' +
             "<h1>Создать аккаунт</h1><p>Регистрация студента</p></div>" +
             '<form id="reg-form">' +
-            '<div class="field"><label for="r-user">Имя пользователя *</label>' +
-            '<input id="r-user" type="text" autocomplete="username" minlength="3" maxlength="60" placeholder="от 3 до 60 символов" required></div>' +
+            '<div class="field"><label for="r-user">Email *</label>' +
+            '<input id="r-user" type="email" autocomplete="email" maxlength="60" placeholder="student@example.com" required></div>' +
             '<div class="field"><label for="r-pass">Пароль *</label>' +
             '<input id="r-pass" type="password" autocomplete="new-password" minlength="6" maxlength="100" placeholder="минимум 6 символов" required></div>' +
             '<div class="field"><label for="r-pass2">Повторите пароль *</label>' +
@@ -1084,9 +1123,58 @@
             btn.disabled = true; btn.textContent = translatedText("Создание…");
             api("POST", "/api/v1/auth/register", { username: u, password: p }).then(function (res) {
                 btn.disabled = false; btn.textContent = translatedText("Создать аккаунт");
-                if (res.ok) { toastOk("Аккаунт создан", "Теперь можно войти"); navigate("/login"); }
+                if (res.ok) {
+                    sessionStorage.setItem("pendingVerificationEmail", u);
+                    toastOk("Код отправлен", "Введите код из письма");
+                    navigate("/verify-email");
+                }
                 else { handleError(res, "Регистрация не удалась"); }
             }).catch(function () { btn.disabled = false; btn.textContent = translatedText("Создать аккаунт"); toastErr("Сетевая ошибка"); });
+        });
+    });
+
+    route("/verify-email", function (view) {
+        document.title = "Подтверждение email — Quanta";
+        var email = sessionStorage.getItem("pendingVerificationEmail") || "";
+        view.innerHTML =
+            '<div class="auth-wrap"><div class="auth-card">' +
+            '<div class="auth-brand"><div class="brand-logo brand-logo-q">Q</div>' +
+            "<h1>Подтвердите email</h1><p>Введите код из письма</p></div>" +
+            '<form id="verify-form">' +
+            '<div class="field"><label for="v-email">Email *</label>' +
+            '<input id="v-email" type="email" autocomplete="email" required></div>' +
+            '<div class="field"><label for="v-code">Шестизначный код *</label>' +
+            '<input id="v-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required></div>' +
+            '<button class="btn btn-primary btn-block" type="submit" id="v-btn">Подтвердить</button>' +
+            "</form>" +
+            '<button class="btn btn-secondary btn-block" type="button" id="v-resend" style="margin-top:12px">Отправить код ещё раз</button>' +
+            '<div class="auth-alt"><a href="#/login">Вернуться ко входу</a></div>' +
+            "</div></div>";
+        $("#v-email", view).value = email;
+
+        $("#verify-form", view).addEventListener("submit", function (e) {
+            e.preventDefault();
+            var btn = $("#v-btn");
+            btn.disabled = true;
+            var emailValue = $("#v-email").value.trim();
+            api("POST", "/api/v1/auth/verify-email", { email: emailValue, code: $("#v-code").value.trim() })
+                .then(function (res) {
+                    btn.disabled = false;
+                    if (!res.ok) { handleError(res, "Не удалось подтвердить email"); return; }
+                    sessionStorage.removeItem("pendingVerificationEmail");
+                    toastOk("Email подтверждён", "Теперь можно войти");
+                    navigate("/login");
+                })
+                .catch(function () { btn.disabled = false; toastErr("Сетевая ошибка"); });
+        });
+
+        $("#v-resend", view).addEventListener("click", function () {
+            var emailValue = $("#v-email").value.trim();
+            api("POST", "/api/v1/auth/resend-verification", { email: emailValue })
+                .then(function (res) {
+                    if (res.ok) toastOk("Код отправлен");
+                    else handleError(res, "Не удалось отправить код");
+                });
         });
     });
 
@@ -1340,14 +1428,24 @@
                     });
                 }
             } else if (tab === "assignments") {
-                tabBody.innerHTML = card(state.locale === "en" ? "Course assignments" : "Задания курса", courseAssignments.length
+                var assignmentContent = courseAssignments.length
                     ? '<div class="table-wrap"><table><thead><tr><th>' + (state.locale === "en" ? "Assignment" : "Задание") + "</th><th>" + (state.locale === "en" ? "Status" : "Статус") + "</th><th>" + (state.locale === "en" ? "Deadline" : "Дедлайн") + "</th><th>" + (state.locale === "en" ? "Points" : "Баллы") + "</th></tr></thead><tbody>" +
                       courseAssignments.map(function (a) {
                           return "<tr><td><a href=\"#/assignments/" + a.id + '"><b>' + esc(a.title) + "</b></a>" +
                               '<div class="small muted mono">' + esc(a.businessKey) + "</div></td>" +
                               "<td>" + statusBadge(a.status) + "</td><td>" + fmtDate(a.deadline) + "</td><td>" + (a.maxPoints || "—") + "</td></tr>";
                       }).join("") + "</tbody></table></div>"
-                    : emptyState("assignments", state.locale === "en" ? "No assignments" : "Нет заданий", state.locale === "en" ? "There are no assignments in this course." : "В этом курсе пока нет заданий."));
+                    : emptyState("assignments", state.locale === "en" ? "No assignments" : "Нет заданий", state.locale === "en" ? "There are no assignments in this course." : "В этом курсе пока нет заданий.");
+                var assignmentActions = isTeacher()
+                    ? '<button class="btn btn-primary" id="new-course-assignment">＋ Новое задание</button>'
+                    : "";
+                tabBody.innerHTML = card(
+                    state.locale === "en" ? "Course assignments" : "Задания курса",
+                    assignmentContent,
+                    assignmentActions);
+                if (isTeacher()) {
+                    bindNewAssignment(tabBody, params.id, "new-course-assignment", function () { render(); });
+                }
             } else {
                 if (isTeacher()) {
                     loadGradebook(params.id, tabBody);
@@ -1382,27 +1480,44 @@
         loadAssignments(host);
     });
 
-    function bindNewAssignment(host) {
-        $("#new-assignment").addEventListener("click", function () {
-            api("GET", "/api/v1/courses").then(function (cr) {
-                var courses = (cr.ok && cr.data) || [];
+    function bindNewAssignment(host, selectedCourseId, buttonId, onCreated) {
+        $("#" + (buttonId || "new-assignment")).addEventListener("click", function () {
+            var coursesPath = isAdmin() ? "/api/v1/admin/courses" : "/api/v1/courses/teaching";
+            api("GET", coursesPath).then(function (cr) {
+                if (!cr.ok) { handleError(cr, "Курсы недоступны"); return; }
+                var courses = cr.data || [];
+                if (!isAdmin() && !courses.length) {
+                    toastErr("Нет назначенных курсов", "Назначьте курс этому преподавателю в админ-панели.");
+                    return;
+                }
+                var courseOptions = courses.map(function (c) { return { value: c.id, label: c.title }; });
+                if (isAdmin()) courseOptions.unshift({ value: "", label: "— без курса —" });
                 formDialog({
                     title: "Новое задание", ok: "Создать",
                     fields: [
-                        { name: "businessKey", label: "Бизнес-ключ", required: true, placeholder: "HW-1001" },
+                        { name: "businessKey", label: "Бизнес-ключ", placeholder: "HW-1001", hint: "Необязательно — ключ будет создан автоматически" },
                         { name: "title", label: "Название", required: true, placeholder: "Эссе по теме…" },
-                        { name: "courseId", label: "Курс", type: "select", options: [{ value: "", label: "— без курса —" }].concat(courses.map(function (c) { return { value: c.id, label: c.title }; })) },
+                        { name: "description", label: "Описание задания", type: "textarea", maxLength: 2000, placeholder: "Что нужно выполнить" },
+                        { name: "courseId", label: "Курс", type: "select", required: !isAdmin(), value: selectedCourseId, options: courseOptions },
                         { name: "deadline", label: "Дедлайн", type: "datetime-local", hint: "Необязательно" },
                         { name: "maxPoints", label: "Максимум баллов", type: "number", min: 1, max: 10000, hint: "Необязательно" }
                     ]
                 }).then(function (d) {
                     if (!d) return;
-                    var body = { businessKey: d.businessKey, title: d.title };
+                    var body = {
+                        businessKey: d.businessKey || ("HW-" + uuid().replace(/-/g, "").slice(0, 12).toUpperCase()),
+                        title: d.title,
+                        description: d.description || null
+                    };
                     if (d.courseId) body.courseId = d.courseId;
                     if (d.deadline) body.deadline = new Date(d.deadline).toISOString();
                     if (d.maxPoints) body.maxPoints = d.maxPoints;
                     api("POST", "/api/v1/assignments", body).then(function (r) {
-                        if (r.ok) { toastOk("Задание создано", d.title); loadAssignments(host); }
+                        if (r.ok) {
+                            toastOk("Задание создано", d.title);
+                            if (onCreated) onCreated();
+                            else loadAssignments(host);
+                        }
                         else handleError(r, "Не удалось создать");
                     });
                 });
@@ -1436,7 +1551,8 @@
                 '<div class="table-wrap"><table><thead><tr><th>Задание</th><th>Курс</th><th>Статус</th><th>Дедлайн</th><th>Баллы</th><th></th></tr></thead><tbody>' +
                 filtered.map(function (a) {
                     return "<tr><td><a href=\"#/assignments/" + a.id + '"><b>' + esc(a.title) + "</b></a>" +
-                        '<div class="small muted mono">' + esc(a.businessKey) + "</div></td>" +
+                        '<div class="small muted mono">' + esc(a.businessKey) + "</div>" +
+                        (a.description ? '<div class="small muted">' + esc(a.description.slice(0, 100)) + "</div>" : "") + "</td>" +
                         "<td>" + esc(cMap[a.courseId] || "—") + "</td>" +
                         "<td>" + statusBadge(a.status) + "</td>" +
                         "<td>" + fmtDate(a.deadline) + (a.deadline ? '<div class="small muted">' + relative(a.deadline) + "</div>" : "") + "</td>" +
@@ -1485,7 +1601,10 @@
                 '<a class="btn btn-ghost" href="#/submissions/' + a.id + '">Мои сдачи</a>' +
                 "</div></div></div>";
 
-            host.innerHTML = header + '<div id="assign-extra"></div>';
+            var description = a.description
+                ? card("Описание задания", '<p class="soft" style="white-space:pre-wrap">' + esc(a.description) + "</p>")
+                : "";
+            host.innerHTML = header + description + '<div id="assign-extra"></div>';
             var extra = $("#assign-extra");
 
             if (isStudent()) {
@@ -1494,24 +1613,30 @@
                     var mine = subs.length
                         ? '<div class="table-wrap"><table><thead><tr><th>Дата</th><th>Текст</th><th>Файл</th></tr></thead><tbody>' +
                           subs.map(function (s) {
-                              return "<tr><td>" + fmtDateTime(s.submittedAt) + "</td><td>" + esc((s.textAnswer || "").slice(0, 100)) + "</td><td>" + esc(s.fileName || "—") + "</td></tr>";
+                              return "<tr><td>" + fmtDateTime(s.submittedAt) + "</td><td>" + esc((s.textAnswer || "").slice(0, 100)) + "</td><td>" +
+                                  (s.fileName ? '<button class="btn btn-sm btn-ghost" data-submission-file="' + s.id + '" data-file-name="' + esc(s.fileName) + '">' + esc(s.fileName) + "</button>" : "—") +
+                                  "</td></tr>";
                           }).join("") + "</tbody></table></div>"
                         : emptyState("submissions", "Вы ещё не сдавали", "Отправьте решение до дедлайна.");
                     extra.innerHTML = card("Мои сдачи", mine);
+                    bindSubmissionFileDownloads(extra, a.id);
                 });
             } else if (isTeacher()) {
                 api("GET", "/api/v1/assignments/" + a.id + "/submissions/all").then(function (sr) {
                     var subs = (sr.ok && sr.data) || [];
                     var body = subs.length
-                        ? '<div class="table-wrap"><table><thead><tr><th>Хеш</th><th>Дата</th><th>Текст</th><th>Файл</th><th></th></tr></thead><tbody>' +
+                        ? '<div class="table-wrap"><table><thead><tr><th>Студент</th><th>Дата</th><th>Текст</th><th>Файл</th><th></th></tr></thead><tbody>' +
                           subs.map(function (s) {
-                              return "<tr><td class=\"mono small\">" + esc((s.id || "").slice(0, 8)) + "</td><td>" + fmtDateTime(s.submittedAt) + "</td>" +
-                                  "<td>" + esc((s.textAnswer || "").slice(0, 80)) + "</td><td>" + esc(s.fileName || "—") + "</td>" +
+                              return "<tr><td>" + esc(s.studentUsername || (s.studentId || "").slice(0, 8)) + "</td><td>" + fmtDateTime(s.submittedAt) + "</td>" +
+                                  "<td>" + esc((s.textAnswer || "").slice(0, 80)) + "</td><td>" +
+                                  (s.fileName ? '<button class="btn btn-sm btn-ghost" data-submission-file="' + s.id + '" data-file-name="' + esc(s.fileName) + '">' + esc(s.fileName) + "</button>" : "—") +
+                                  "</td>" +
                                   '<td><a class="btn btn-sm btn-accent" href="#/grading?assignment=' + a.id + '&submission=' + s.id + '">Оценить</a></td></tr>';
                           }).join("") + "</tbody></table></div>"
                         : emptyState("inbox", "Работ пока нет", "Студенты ещё не сдали это задание.");
                     extra.innerHTML = card("Все сдачи (" + subs.length + ")", body,
                         '<a class="btn btn-sm btn-primary" href="#/grading?assignment=' + a.id + '">К проверке</a>');
+                    bindSubmissionFileDownloads(extra, a.id);
 
                     var approveBtn = a.status === "CHECKED"
                         ? '<div class="card mt-2"><div class="row between wrap"><div><b>Задание проверено</b><div class="small muted">Можно финально принять.</div></div>' +
@@ -1541,7 +1666,9 @@
             var content = subs.length
                 ? '<div class="table-wrap"><table><thead><tr><th>Дата</th><th>Ответ</th><th>Файл</th><th>Оценка</th></tr></thead><tbody>' +
                   subs.map(function (s) {
-                      return "<tr><td>" + fmtDateTime(s.submittedAt) + "</td><td>" + esc(s.textAnswer || "—") + "</td><td>" + esc(s.fileName || "—") + "</td>" +
+                      return "<tr><td>" + fmtDateTime(s.submittedAt) + "</td><td>" + esc(s.textAnswer || "—") + "</td><td>" +
+                          (s.fileName ? '<button class="btn btn-sm btn-ghost" data-submission-file="' + s.id + '" data-file-name="' + esc(s.fileName) + '">' + esc(s.fileName) + "</button>" : "—") +
+                          "</td>" +
                           "<td>" + feedbackCell(params.assignmentId, s.id) + "</td></tr>";
                   }).join("") + "</tbody></table></div>"
                 : emptyState("inbox", "Сдач нет", "Вы ещё не отправляли решение.");
@@ -1551,6 +1678,7 @@
                 card("Попытки", content,
                     '<a class="btn btn-sm btn-primary" href="#/assignments/' + params.assignmentId + '/submit">Новая сдача</a>');
             hydrateFeedback(params.assignmentId);
+            bindSubmissionFileDownloads(host, params.assignmentId);
         });
     });
 
@@ -1676,13 +1804,13 @@
                 return '<div class="card mb-2" data-sub="' + s.id + '">' +
                     '<div class="row between wrap" style="align-items:flex-start">' +
                     '<div class="row gap-sm">' +
-                    '<div class="avatar sm">' + esc(initials(s.studentId ? s.studentId.slice(0, 4) : "??")) + "</div>" +
-                    '<div><div style="font-weight:600">Студент ' + esc((s.studentId || "").slice(0, 8)) + "</div>" +
+                    '<div class="avatar sm">' + esc(initials(s.studentUsername || "??")) + "</div>" +
+                    '<div><div style="font-weight:600">' + esc(s.studentUsername || ("Студент " + (s.studentId || "").slice(0, 8))) + "</div>" +
                     '<div class="small muted">' + fmtDateTime(s.submittedAt) + "</div></div></div>" +
                     '<span class="badge badge-muted mono">' + esc((s.id || "").slice(0, 8)) + "</span>" +
                     "</div>" +
                     (s.textAnswer ? '<div class="mt-2" style="background:rgba(12,6,24,.5);border:1px solid var(--glass-border);border-radius:12px;padding:14px;white-space:pre-wrap">' + esc(s.textAnswer) + "</div>" : '<p class="small muted mt-2">Без текстового ответа</p>') +
-                    (s.fileName ? '<div class="chip mt-2">📎 ' + esc(s.fileName) + "</div>" : "") +
+                    (s.fileName ? '<button class="btn btn-sm btn-ghost mt-2" data-submission-file="' + s.id + '" data-file-name="' + esc(s.fileName) + '">📎 ' + esc(s.fileName) + "</button>" : "") +
                     '<div class="row wrap gap-sm mt-2" style="border-top:1px solid var(--glass-border);padding-top:12px">' +
                     '<div class="field mb-0" style="width:120px"><label>Оценка</label>' +
                     '<input type="number" min="0" max="' + (assignment && assignment.maxPoints ? assignment.maxPoints : 100) + '" id="grade-' + s.id + '" placeholder="0"></div>' +
@@ -1696,6 +1824,7 @@
             }).join("");
 
             host.innerHTML = '<div class="card-head"><h2>Сдачи (' + subs.length + ")</h2></div>" + cardsHtml;
+            bindSubmissionFileDownloads(host, assignmentId);
 
             subs.forEach(function (s) {
                 api("GET", "/api/v1/assignments/" + assignmentId + "/submissions/" + s.id + "/feedback").then(function (r) {
@@ -1983,7 +2112,29 @@
                             : '<button class="btn btn-sm btn-danger" data-block="' + u.id + '">Блокировать</button>') +
                         "</div></td></tr>";
                 }).join("") + "</tbody></table></div>";
-            host.innerHTML = '<div class="card"><div class="card-head"><h2>Пользователи (' + users.length + ")</h2></div>" + table + "</div>";
+            host.innerHTML = '<div class="card"><div class="card-head"><h2>Пользователи (' + users.length + ")</h2>" +
+                '<div class="spacer"></div><button class="btn btn-sm btn-primary" id="admin-add-user">Добавить пользователя</button></div>' +
+                table + "</div>";
+            applyLocale(host);
+
+            $("#admin-add-user", host).addEventListener("click", function () {
+                formDialog({
+                    title: "Создать пользователя", ok: "Создать",
+                    fields: [
+                        { name: "username", label: "Имя пользователя", required: true, placeholder: "например, teacher" },
+                        { name: "password", label: "Пароль", type: "password", required: true },
+                        { name: "role", label: "Роль", type: "select", options: ["STUDENT", "TEACHER", "ADMIN"] }
+                    ]
+                }).then(function (data) {
+                    if (!data) return;
+                    api("POST", "/api/v1/admin/users", data).then(function (r) {
+                        if (r.ok) {
+                            toastOk("Пользователь создан", data.username);
+                            renderAdminUsers(host);
+                        } else handleError(r, "Ошибка");
+                    });
+                });
+            });
 
             $$("[data-block]", host).forEach(function (b) {
                 b.addEventListener("click", function () {
@@ -2022,17 +2173,90 @@
 
     function renderAdminCourses(host) {
         loading(host);
-        api("GET", "/api/v1/admin/courses").then(function (res) {
+        Promise.all([
+            api("GET", "/api/v1/admin/courses"),
+            api("GET", "/api/v1/admin/users")
+        ]).then(function (results) {
+            var res = results[0];
+            var usersRes = results[1];
             if (!res.ok) { handleError(res, "Недоступно"); host.innerHTML = ""; return; }
+            if (!usersRes.ok) { handleError(usersRes, "Недоступно"); host.innerHTML = ""; return; }
             var courses = res.data || [];
-            if (!courses.length) { host.innerHTML = '<div class="card">' + emptyState("courses", "Курсов нет", "На платформе ещё нет курсов.") + "</div>"; return; }
-            var table = '<div class="table-wrap"><table><thead><tr><th>Курс</th><th>Описание</th><th>Код</th><th>Создан</th><th></th></tr></thead><tbody>' +
-                courses.map(function (c) {
-                    return "<tr><td><b>" + esc(c.title) + "</b></td><td class=\"small muted\">" + esc((c.description || "").slice(0, 60)) + "</td>" +
-                        "<td><span class=\"chip mono\">" + esc(c.inviteCode) + "</span></td><td class=\"small muted\">" + fmtDate(c.createdAt) + "</td>" +
-                        '<td><button class="btn btn-sm btn-danger" data-del="' + c.id + '">Удалить</button></td></tr>';
-                }).join("") + "</tbody></table></div>";
-            host.innerHTML = '<div class="card"><div class="card-head"><h2>Все курсы (' + courses.length + ")</h2></div>" + table + "</div>";
+            var teachers = (usersRes.data || []).filter(function (u) { return u.role === "TEACHER"; });
+            var teacherNames = {};
+            teachers.forEach(function (teacher) { teacherNames[teacher.id] = teacher.username; });
+            var table = courses.length
+                ? '<div class="table-wrap"><table><thead><tr><th>Курс</th><th>Описание</th><th>Преподаватель</th><th>Код</th><th>Создан</th><th></th></tr></thead><tbody>' +
+                    courses.map(function (c) {
+                        var teacher = c.teacherId ? teacherNames[c.teacherId] : null;
+                        return "<tr><td><b>" + esc(c.title) + "</b></td><td class=\"small muted\">" + esc((c.description || "").slice(0, 60)) + "</td>" +
+                            "<td>" + esc(teacher || "Не назначен") + "</td>" +
+                            "<td><span class=\"chip mono\">" + esc(c.inviteCode) + "</span></td><td class=\"small muted\">" + fmtDate(c.createdAt) + "</td>" +
+                            '<td><div class="td-actions"><button class="btn btn-sm btn-ghost" data-teacher="' + c.id + '">' +
+                            (teacher ? "Сменить преподавателя" : "Назначить преподавателя") + '</button>' +
+                            '<button class="btn btn-sm btn-danger" data-del="' + c.id + '">Удалить</button></div></td></tr>';
+                    }).join("") + "</tbody></table></div>"
+                : emptyState("courses", "Курсов нет", "На платформе ещё нет курсов.");
+            host.innerHTML = '<div class="card"><div class="card-head"><h2>Все курсы (' + courses.length + ")</h2>" +
+                '<div class="spacer"></div><button class="btn btn-sm btn-primary" id="admin-add-course">Добавить курс</button></div>' +
+                table + "</div>";
+            applyLocale(host);
+            $$("[data-teacher]", host).forEach(function (b) {
+                var course = courses.find(function (item) { return item.id === b.dataset.teacher; });
+                b.addEventListener("click", function () {
+                    if (!teachers.length) {
+                        toastErr("Нет преподавателей", "Сначала создайте пользователя с ролью TEACHER.");
+                        return;
+                    }
+                    formDialog({
+                        title: course.teacherId ? "Сменить преподавателя" : "Назначить преподавателя",
+                        ok: "Сохранить",
+                        fields: [{
+                            name: "teacherId",
+                            label: "Преподаватель",
+                            type: "select",
+                            value: course.teacherId || "",
+                            options: [{ value: "", label: "Не назначен" }].concat(teachers.map(function (teacher) {
+                                return { value: teacher.id, label: teacher.username };
+                            }))
+                        }]
+                    }).then(function (data) {
+                        if (!data) return;
+                        api("PUT", "/api/v1/admin/courses/" + course.id + "/teacher", {
+                            teacherId: data.teacherId || null
+                        }).then(function (r) {
+                            if (r.ok) {
+                                if (data.teacherId) {
+                                    toastOk("Преподаватель назначен", teacherNames[data.teacherId] || "");
+                                } else {
+                                    toastOk("Преподаватель снят");
+                                }
+                                renderAdminCourses(host);
+                            } else handleError(r, "Ошибка");
+                        });
+                    });
+                });
+            });
+            $("#admin-add-course", host).addEventListener("click", function () {
+                formDialog({
+                    title: "Создать курс", ok: "Создать",
+                    fields: [
+                        { name: "title", label: "Название", required: true, placeholder: "Algebra 101" },
+                        { name: "description", label: "Описание", type: "textarea", placeholder: "Кратко о курсе" }
+                    ]
+                }).then(function (data) {
+                    if (!data) return;
+                    api("POST", "/api/v1/courses", {
+                        title: data.title,
+                        description: data.description || null
+                    }).then(function (r) {
+                        if (r.ok) {
+                            toastOk("Курс создан", data.title);
+                            renderAdminCourses(host);
+                        } else handleError(r, "Ошибка");
+                    });
+                });
+            });
             $$("[data-del]", host).forEach(function (b) {
                 b.addEventListener("click", function () {
                     confirmDialog({ title: "Удалить курс?", message: "Действие необратимо.", ok: "Удалить", danger: true }).then(function (ok) {

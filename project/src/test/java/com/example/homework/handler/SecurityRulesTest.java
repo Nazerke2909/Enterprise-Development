@@ -62,6 +62,15 @@ class SecurityRulesTest {
     }
 
     @Test
+    void studentCannotCreateAssignment() throws Exception {
+        mvc.perform(post(URL).with(TestTokens.student())
+                        .contentType("application/json")
+                        .content("{\"businessKey\":\"HW-1\",\"title\":\"Essay\"}"))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(service);
+    }
+
+    @Test
     void correlationIdIsEchoedOn401() throws Exception {
         mvc.perform(get(URL + "/" + UUID.randomUUID()).header("X-Correlation-Id", "abc-123"))
                 .andExpect(status().isUnauthorized())

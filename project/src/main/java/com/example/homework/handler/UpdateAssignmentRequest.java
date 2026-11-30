@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 import java.time.Instant;
 
 /**
- * Teacher edits an existing assignment: title, deadline and/or maximum points.
+ * Teacher edits an existing assignment: title, description, deadline and/or maximum points.
  * Any field left null keeps its current value.
  */
 public record UpdateAssignmentRequest(
@@ -22,5 +22,9 @@ public record UpdateAssignmentRequest(
         @Schema(description = "New maximum points", example = "50")
         @Min(value = 1, message = "must be at least 1")
         @Max(value = 10000, message = "must be at most 10000")
-        Integer maxPoints) {
+        Integer maxPoints,
+
+        @Schema(description = "New assignment description", maxLength = 2000)
+        @Size(max = 2000, message = "size must be between 0 and 2000")
+        String description) {
 }
