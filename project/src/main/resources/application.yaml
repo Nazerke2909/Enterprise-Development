@@ -43,3 +43,6 @@ app:
     enabled: false
   storage:
     dir: uploads
+  email-verification:
+    ttl: 10m
+    resend-cooldown: 60s

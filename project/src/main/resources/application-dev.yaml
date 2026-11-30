@@ -3,6 +3,15 @@ spring:
     url: jdbc:postgresql://localhost:5432/css
     username: css
     password: css
+  mail:
+    host: localhost
+    port: 1025
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
 app:
   jwt:
     secret: classroom-dev-secret-quanta-2026-xyz

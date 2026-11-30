@@ -10,11 +10,15 @@ import com.example.homework.domain.DuplicateUser;
 import com.example.homework.domain.ForbiddenTransition;
 import com.example.homework.domain.InvalidInviteCode;
 import com.example.homework.domain.InvalidCourseTeacher;
+import com.example.homework.domain.InvalidVerificationCode;
 import com.example.homework.domain.NotEnrolled;
 import com.example.homework.domain.SubmissionFileNotFound;
 import com.example.homework.domain.SubmissionNotFound;
 import com.example.homework.domain.TeacherAssignedToCourses;
 import com.example.homework.domain.UserNotFound;
+import com.example.homework.domain.VerificationAttemptsExceeded;
+import com.example.homework.domain.VerificationCooldown;
+import com.example.homework.domain.VerificationExpired;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -128,6 +132,30 @@ public class ApiExceptionHandler {
     @ExceptionHandler(DuplicateUser.class)
     public ResponseEntity<ApiError> onDuplicateUser(DuplicateUser ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, "DUPLICATE_USER", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(InvalidVerificationCode.class)
+    public ResponseEntity<ApiError> onInvalidVerificationCode(InvalidVerificationCode ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "INVALID_VERIFICATION_CODE", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(VerificationExpired.class)
+    public ResponseEntity<ApiError> onVerificationExpired(VerificationExpired ex, HttpServletRequest request) {
+        return build(HttpStatus.GONE, "VERIFICATION_EXPIRED", ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(VerificationAttemptsExceeded.class)
+    public ResponseEntity<ApiError> onVerificationAttemptsExceeded(
+            VerificationAttemptsExceeded ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, "VERIFICATION_ATTEMPTS_EXCEEDED",
+                ex.getMessage(), correlationId(request));
+    }
+
+    @ExceptionHandler(VerificationCooldown.class)
+    public ResponseEntity<ApiError> onVerificationCooldown(
+            VerificationCooldown ex, HttpServletRequest request) {
+        return build(HttpStatus.TOO_MANY_REQUESTS, "VERIFICATION_COOLDOWN",
+                ex.getMessage(), correlationId(request));
     }
 
     @ExceptionHandler(DuplicateAssignment.class)

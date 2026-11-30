@@ -1,6 +1,7 @@
 package com.example.homework.handler;
 
 import com.example.homework.config.RegistrationService;
+import com.example.homework.config.EmailVerificationService;
 import com.example.homework.config.TokenService;
 import com.example.homework.persistence.AppUserEntity;
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,7 +21,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import java.util.Locale;
+
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -29,12 +31,15 @@ public class AuthController {
         private final AuthenticationManager authentication;
     private final TokenService tokens;
     private final RegistrationService registration;
+    private final EmailVerificationService emailVerification;
 
     public AuthController(AuthenticationManager authentication, TokenService tokens,
-                          RegistrationService registration) {
+                          RegistrationService registration,
+                          EmailVerificationService emailVerification) {
         this.authentication = authentication;
         this.tokens = tokens;
         this.registration = registration;
+        this.emailVerification = emailVerification;
     }
 
     @Operation(summary = "Register a new student account")
@@ -48,9 +53,25 @@ public class AuthController {
     })
     @PostMapping(path = "/register", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public MeResponse register(@Valid @RequestBody RegisterRequest request) {
+    public VerificationRequiredResponse register(@Valid @RequestBody RegisterRequest request) {
         AppUserEntity user = registration.registerStudent(request.username(), request.password());
-        return new MeResponse(user.getUsername(), List.of("ROLE_" + user.getRole().name()));
+        emailVerification.sendForNewStudent(user);
+        return new VerificationRequiredResponse(
+                user.getUsername(), "verification code sent; confirm email before login");
+    }
+
+    @PostMapping(path = "/verify-email", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public VerificationRequiredResponse verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
+        emailVerification.verify(request.email(), request.code());
+        return new VerificationRequiredResponse(request.email(), "email verified");
+    }
+
+    @PostMapping(path = "/resend-verification", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public VerificationRequiredResponse resendVerification(
+            @Valid @RequestBody ResendVerificationRequest request) {
+        emailVerification.resend(request.email());
+        return new VerificationRequiredResponse(request.email(), "verification code resent");
     }
 
     @Operation(summary = "Log in and get a 15-minute bearer token")
@@ -64,8 +85,12 @@ public class AuthController {
     })
     @PostMapping(path = "/login", consumes = MediaType.APPLICATION_JSON_VALUE)
     public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+        String username = request.username().trim();
+        if (username.contains("@")) {
+            username = username.toLowerCase(Locale.ROOT);
+        }
         Authentication result = authentication.authenticate(
-                UsernamePasswordAuthenticationToken.unauthenticated(request.username(), request.password()));
+                UsernamePasswordAuthenticationToken.unauthenticated(username, request.password()));
         return new LoginResponse(tokens.issue(result), "Bearer", tokens.expiresInSeconds());
     }
 }

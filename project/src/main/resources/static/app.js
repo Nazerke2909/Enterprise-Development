@@ -677,7 +677,7 @@
         location.hash = path;
     }
 
-    function isPublic(path) { return path === "/login" || path === "/register"; }
+    function isPublic(path) { return path === "/login" || path === "/register" || path === "/verify-email"; }
 
     function render() {
         closeMobileNav();
@@ -1006,8 +1006,8 @@
             '<div class="auth-brand"><div class="brand-logo brand-logo-q">Q</div>' +
             "<h1>С возвращением</h1><p>Войдите, чтобы продолжить работу</p></div>" +
             '<form id="login-form">' +
-            '<div class="field"><label for="l-user">Имя пользователя</label>' +
-            '<input id="l-user" type="text" autocomplete="username" placeholder="например, student" required></div>' +
+            '<div class="field"><label for="l-user">Email</label>' +
+            '<input id="l-user" type="email" autocomplete="email" placeholder="student@example.com" required></div>' +
             '<div class="field"><label for="l-pass">Пароль</label>' +
             '<input id="l-pass" type="password" autocomplete="current-password" placeholder="••••••••" required></div>' +
             '<button class="btn btn-primary btn-block" type="submit" id="l-btn">Войти</button>' +
@@ -1046,8 +1046,8 @@
             '<div class="auth-brand"><div class="brand-logo brand-logo-q">Q</div>' +
             "<h1>Создать аккаунт</h1><p>Регистрация студента</p></div>" +
             '<form id="reg-form">' +
-            '<div class="field"><label for="r-user">Имя пользователя *</label>' +
-            '<input id="r-user" type="text" autocomplete="username" minlength="3" maxlength="60" placeholder="от 3 до 60 символов" required></div>' +
+            '<div class="field"><label for="r-user">Email *</label>' +
+            '<input id="r-user" type="email" autocomplete="email" maxlength="60" placeholder="student@example.com" required></div>' +
             '<div class="field"><label for="r-pass">Пароль *</label>' +
             '<input id="r-pass" type="password" autocomplete="new-password" minlength="6" maxlength="100" placeholder="минимум 6 символов" required></div>' +
             '<div class="field"><label for="r-pass2">Повторите пароль *</label>' +
@@ -1065,9 +1065,58 @@
             btn.disabled = true; btn.textContent = translatedText("Создание…");
             api("POST", "/api/v1/auth/register", { username: u, password: p }).then(function (res) {
                 btn.disabled = false; btn.textContent = translatedText("Создать аккаунт");
-                if (res.ok) { toastOk("Аккаунт создан", "Теперь можно войти"); navigate("/login"); }
+                if (res.ok) {
+                    sessionStorage.setItem("pendingVerificationEmail", u);
+                    toastOk("Код отправлен", "Введите код из письма");
+                    navigate("/verify-email");
+                }
                 else { handleError(res, "Регистрация не удалась"); }
             }).catch(function () { btn.disabled = false; btn.textContent = translatedText("Создать аккаунт"); toastErr("Сетевая ошибка"); });
+        });
+    });
+
+    route("/verify-email", function (view) {
+        document.title = "Подтверждение email — Quanta";
+        var email = sessionStorage.getItem("pendingVerificationEmail") || "";
+        view.innerHTML =
+            '<div class="auth-wrap"><div class="auth-card">' +
+            '<div class="auth-brand"><div class="brand-logo brand-logo-q">Q</div>' +
+            "<h1>Подтвердите email</h1><p>Введите код из письма</p></div>" +
+            '<form id="verify-form">' +
+            '<div class="field"><label for="v-email">Email *</label>' +
+            '<input id="v-email" type="email" autocomplete="email" required></div>' +
+            '<div class="field"><label for="v-code">Шестизначный код *</label>' +
+            '<input id="v-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required></div>' +
+            '<button class="btn btn-primary btn-block" type="submit" id="v-btn">Подтвердить</button>' +
+            "</form>" +
+            '<button class="btn btn-secondary btn-block" type="button" id="v-resend" style="margin-top:12px">Отправить код ещё раз</button>' +
+            '<div class="auth-alt"><a href="#/login">Вернуться ко входу</a></div>' +
+            "</div></div>";
+        $("#v-email", view).value = email;
+
+        $("#verify-form", view).addEventListener("submit", function (e) {
+            e.preventDefault();
+            var btn = $("#v-btn");
+            btn.disabled = true;
+            var emailValue = $("#v-email").value.trim();
+            api("POST", "/api/v1/auth/verify-email", { email: emailValue, code: $("#v-code").value.trim() })
+                .then(function (res) {
+                    btn.disabled = false;
+                    if (!res.ok) { handleError(res, "Не удалось подтвердить email"); return; }
+                    sessionStorage.removeItem("pendingVerificationEmail");
+                    toastOk("Email подтверждён", "Теперь можно войти");
+                    navigate("/login");
+                })
+                .catch(function () { btn.disabled = false; toastErr("Сетевая ошибка"); });
+        });
+
+        $("#v-resend", view).addEventListener("click", function () {
+            var emailValue = $("#v-email").value.trim();
+            api("POST", "/api/v1/auth/resend-verification", { email: emailValue })
+                .then(function (res) {
+                    if (res.ok) toastOk("Код отправлен");
+                    else handleError(res, "Не удалось отправить код");
+                });
         });
     });
 

@@ -10,6 +10,7 @@ import com.example.homework.persistence.AssignmentRepository;
 import com.example.homework.persistence.AppUserEntity;
 import com.example.homework.persistence.CourseEntity;
 import com.example.homework.persistence.CourseRepository;
+import com.example.homework.persistence.EmailVerificationRepository;
 import com.example.homework.persistence.UserRepository;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,12 +63,16 @@ class AuthApiTest {
     UserRepository users;
 
     @Autowired
+    EmailVerificationRepository emailVerifications;
+
+    @Autowired
     PasswordEncoder passwordEncoder;
 
     @BeforeEach
     void clean() {
         assignments.deleteAll();
         courses.deleteAll();
+        emailVerifications.deleteAll();
         users.deleteAll();
         users.save(new AppUserEntity(UUID.randomUUID(), "teacher",
                 passwordEncoder.encode("teacher123"), Role.TEACHER));
@@ -93,6 +98,20 @@ class AuthApiTest {
                 .andExpect(jsonPath("$.accessToken").isNotEmpty())
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
                 .andExpect(jsonPath("$.expiresIn").value(900));
+    }
+
+    @Test
+    void studentRegistrationRequiresEmailVerificationBeforeLogin() throws Exception {
+        mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"student@example.com\",\"password\":\"secret123\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.email").value("student@example.com"))
+                .andExpect(jsonPath("$.message").value("verification code sent; confirm email before login"));
+
+        mvc.perform(post(LOGIN).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"student@example.com\",\"password\":\"secret123\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
     }
 
     @Test

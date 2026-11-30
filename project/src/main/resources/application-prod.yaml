@@ -3,6 +3,18 @@ spring:
     url: ${CSS_DB_URL}
     username: ${CSS_DB_USER}
     password: ${CSS_DB_PASSWORD}
+  mail:
+    host: ${MAIL_HOST:mailpit}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_AUTH:false}
+          starttls:
+            enable: ${MAIL_STARTTLS:false}
+            required: ${MAIL_STARTTLS_REQUIRED:false}
 app:
   jwt:
     secret: ${CSS_JWT_SECRET}
