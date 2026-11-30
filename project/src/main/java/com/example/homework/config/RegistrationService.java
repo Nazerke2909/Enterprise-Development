@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
+import java.util.Locale;
 
 @Service
 public class RegistrationService {
@@ -25,11 +26,17 @@ public class RegistrationService {
     /** Self-service registration always creates a STUDENT account. */
     @Transactional
     public AppUserEntity registerStudent(String username, String rawPassword) {
+        return register(username.trim().toLowerCase(Locale.ROOT), rawPassword, Role.STUDENT);
+    }
+
+    @Transactional
+    public AppUserEntity register(String username, String rawPassword, Role role) {
         if (users.existsByUsername(username)) {
             throw new DuplicateUser(username);
         }
         AppUserEntity user = new AppUserEntity(
-                UUID.randomUUID(), username, encoder.encode(rawPassword), Role.STUDENT);
+                UUID.randomUUID(), username, encoder.encode(rawPassword), role,
+                role != Role.STUDENT);
         try {
             return users.saveAndFlush(user);
         } catch (DataIntegrityViolationException ex) {

@@ -38,7 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ContextConfiguration(classes = {AssignmentController.class, ApiExceptionHandler.class, SecurityConfig.class})
 @TestPropertySource(properties = {
         "app.jwt.secret=" + TestTokens.SECRET,
-        "app.jwt.issuer=homework-control"})
+        "app.jwt.issuer=quanta"})
 class AssignmentControllerTest {
     private static final String URL = "/api/v1/assignments";
 
@@ -58,11 +58,11 @@ class AssignmentControllerTest {
     @Test
     void validBodyReturns201WithLocation() throws Exception {
         UUID id = UUID.randomUUID();
-        when(service.register(any(AssignmentId.class), eq("HW-1"), eq("Essay"), eq("sam"),
-                any(), any(), any()))
+        when(service.register(any(AssignmentId.class), eq("HW-1"), eq("Essay"), eq("tom"),
+                any(), any(), any(), any()))
                 .thenReturn(new AssignmentRecord(id, "HW-1", AssignmentStatus.ASSIGNED, "Essay"));
 
-        mvc.perform(post(URL).with(TestTokens.student())
+        mvc.perform(post(URL).with(TestTokens.teacher())
                         .contentType(MediaType.APPLICATION_JSON).content(body("HW-1", "Essay")))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", endsWith(URL + "/" + id)))
@@ -76,7 +76,7 @@ class AssignmentControllerTest {
     void title120CharsIsAccepted() throws Exception {
                 String title = "x".repeat(120);
         when(service.register(any(AssignmentId.class), eq("HW-2"), eq(title), eq("tom"),
-                any(), any(), any()))
+                any(), any(), any(), any()))
                 .thenReturn(new AssignmentRecord(UUID.randomUUID(), "HW-2", AssignmentStatus.ASSIGNED, title));
 
         mvc.perform(post(URL).with(TestTokens.teacher())
@@ -153,7 +153,7 @@ class AssignmentControllerTest {
     @Test
         void duplicateReturns409() throws Exception {
         when(service.register(any(AssignmentId.class), eq("HW-1"), eq("Essay"), eq("tom"),
-                any(), any(), any()))
+                any(), any(), any(), any()))
                 .thenThrow(new DuplicateAssignment("HW-1"));
 
         mvc.perform(post(URL).with(TestTokens.teacher())

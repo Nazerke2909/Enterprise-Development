@@ -5,6 +5,7 @@ import com.example.homework.domain.CourseNotFound;
 import com.example.homework.domain.DuplicateUser;
 import com.example.homework.domain.InvalidInviteCode;
 import com.example.homework.domain.Role;
+import com.example.homework.domain.UserNotFound;
 import com.example.homework.persistence.AppUserEntity;
 import com.example.homework.persistence.CourseEntity;
 import com.example.homework.persistence.CourseRecord;
@@ -14,6 +15,7 @@ import com.example.homework.persistence.EnrollmentRepository;
 import com.example.homework.persistence.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,10 +42,14 @@ public class CourseService {
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     @Transactional
     public CourseRecord create(String title, String description, String actor) {
-        UUID createdBy = users.findByUsername(actor).map(u -> u.getId()).orElse(null);
+        AppUserEntity creator = users.findByUsername(actor).orElse(null);
+        UUID createdBy = creator == null ? null : creator.getId();
+        UUID teacherId = creator != null && creator.getRole() == Role.TEACHER
+                ? creator.getId()
+                : null;
         String inviteCode = uniqueInviteCode();
         CourseEntity entity = new CourseEntity(
-                UUID.randomUUID(), title, description, inviteCode, createdBy);
+                UUID.randomUUID(), title, description, inviteCode, createdBy, teacherId);
         courses.saveAndFlush(entity);
         return CourseRecord.from(entity);
     }
@@ -100,6 +106,19 @@ public class CourseService {
     @Transactional(readOnly = true)
     public List<CourseRecord> findAll() {
         return courses.findAll().stream().map(CourseRecord::from).toList();
+    }
+
+    @PreAuthorize("hasRole('TEACHER')")
+    @Transactional(readOnly = true)
+    public List<CourseRecord> findTeaching(String teacherUsername) {
+        AppUserEntity teacher = users.findByUsername(teacherUsername)
+                .orElseThrow(() -> new UserNotFound(teacherUsername));
+        if (teacher.getRole() != Role.TEACHER) {
+            throw new AccessDeniedException("teacher role required");
+        }
+        return courses.findAllByTeacherIdOrderByTitleAsc(teacher.getId()).stream()
+                .map(CourseRecord::from)
+                .toList();
     }
 
     @Transactional(readOnly = true)

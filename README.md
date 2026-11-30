@@ -42,7 +42,7 @@ The transition logic lives in small `Rule` implementations (plain Java, no Sprin
 | ApprovedIsFinalRule | Stop-factor: an approved assignment is finished | APPROVED → SUBMITTED (No) |
 | TransitionRule | Only the listed transitions are allowed | ASSIGNED → SUBMITTED, SUBMITTED → CHECKED, CHECKED → APPROVED (Yes); CHECKED → ASSIGNED (No) |
 
-#Architecture
+# Architecture
 ```mermaid
 flowchart TD
     dto["<b>dto</b><br/>(JSON later)"]
@@ -108,10 +108,27 @@ A duplicate `business_key` becomes `DuplicateAssignment` (unchecked, in `domain`
 
 | Profile | How | Database |
 |---|---|---|
-| dev (default) | `mvn spring-boot:run` | `localhost, db/user/password 'css'` |
-| prod | `SPRING_PROFILES_ACTIVE=prod` + `CSS_DB_URL`, `CSS_DB_USER`, `CSS_DB_PASSWORD`, `CSS_DNSHOWDOWN` | from env |
+| dev (default) | `mvn spring-boot:run` | `http://localhost:8080`, database `localhost:5432/css` |
+| prod | `SPRING_PROFILES_ACTIVE=prod` + `CSS_DB_URL`, `CSS_DB_USER`, `CSS_DB_PASSWORD`, `CSS_JWT_SECRET`, `CSS_DOWNSTREAM_URL` (`CSS_DOWNSTREAM_TIMEOUT` optional) | from env |
 
 API: `POST /api/v1/assignments`, `GET /api/v1/assignments/{id}`.
+
+## Docker Compose
+
+Copy `.env.example` to `.env` and set local credentials, then start the services:
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build -d
+docker compose ps
+```
+
+The app is available at `http://localhost:8080`, Mailpit's web interface at
+`http://localhost:8025`, and its SMTP port at `localhost:1025`. PostgreSQL data
+and uploaded files are stored in the `pgdata` and `uploads` named volumes and
+survive `docker compose down`; `docker compose down -v` removes both volumes.
+The app runs as a non-root user and its health status is reported by
+`docker compose ps`.
 
 # Student features
 
@@ -120,7 +137,9 @@ bearer token unless stated).
 
 | Feature | Endpoint |
 |---------|----------|
-| Регистрация (self-service) | `POST /api/v1/auth/register` (public) — creates a STUDENT |
+| Регистрация (self-service) | `POST /api/v1/auth/register` (public) — creates an unverified STUDENT |
+| Подтверждение email | `POST /api/v1/auth/verify-email` `{ "email": "...", "code": "123456" }` |
+| Повторная отправка кода | `POST /api/v1/auth/resend-verification` `{ "email": "..." }` |
 | Авторизация | `POST /api/v1/auth/login` (public) |
 | Просмотр доступных курсов | `GET /api/v1/courses` (with `enrolled` flag), `GET /api/v1/courses/{id}` |
 | Мои курсы | `GET /api/v1/courses/mine` |
@@ -333,13 +352,14 @@ Roles: **STUDENT** (junior) and **TEACHER** (senior). Locked action: **approve**
 | GET /api/me | yes | yes | 401 |
 | GET /actuator/health | anyone | anyone | allowed |
 | GET /actuator/info | yes | yes | 401 |
+| GET /actuator/prometheus | yes | yes | 401 |
 | Auth page `/`, `/index.html`, `/app.css`, `/app.js` | anyone | anyone | allowed |
 | springdoc UI and /v3/api-docs/** | anyone | anyone | allowed |
 | Anything else (env, heapdump, ...) | 403 | 403 | 401 |
 
 How it works
 - `POST /api/v1/auth/login` checks a BCrypt password and returns `accessToken`, `tokenType` (`Bearer`), `expiresIn` (`900`).
-- Token: HS256, issuer `homework-control`, lifetime 15 minutes, `roles` claim without the `ROLE_` prefix.
+- Token: HS256, issuer `quanta`, lifetime 15 minutes, `roles` claim without the `ROLE_` prefix.
 - Bad username and bad password give the same 401: `UNAUTHENTICATED` / `bad username or password`.
 - Missing or bad token: 401 `valid token required`. Wrong role: 403 `FORBIDDEN` / `not allowed for your role`.
   Error body is always `code`, `message`, `correlationId`.

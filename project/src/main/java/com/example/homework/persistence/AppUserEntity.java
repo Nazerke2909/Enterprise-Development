@@ -30,6 +30,9 @@ public class AppUserEntity {
     @Column(nullable = false)
     private boolean blocked = false;
 
+    @Column(name = "email_verified", nullable = false)
+    private boolean emailVerified = true;
+
     @Column(name = "created_at", insertable = false, updatable = false)
     private Instant createdAt;
 
@@ -41,6 +44,11 @@ public class AppUserEntity {
         this.username = username;
         this.passwordHash = passwordHash;
         this.role = role;
+    }
+
+    public AppUserEntity(UUID id, String username, String passwordHash, Role role, boolean emailVerified) {
+        this(id, username, passwordHash, role);
+        this.emailVerified = emailVerified;
     }
 
     public UUID getId() {
@@ -69,6 +77,14 @@ public class AppUserEntity {
 
     public boolean isBlocked() {
         return blocked;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerified;
+    }
+
+    public void verifyEmail() {
+        this.emailVerified = true;
     }
 
     public void changeBlocked(boolean blocked) {

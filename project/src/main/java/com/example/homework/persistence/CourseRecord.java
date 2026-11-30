@@ -9,6 +9,7 @@ public record CourseRecord(
         String description,
         String inviteCode,
         UUID createdBy,
+        UUID teacherId,
         Instant createdAt) {
 
     public static CourseRecord from(CourseEntity entity) {
@@ -18,6 +19,7 @@ public record CourseRecord(
                 entity.getDescription(),
                 entity.getInviteCode(),
                 entity.getCreatedBy(),
+                entity.getTeacherId(),
                 entity.getCreatedAt());
     }
 }

@@ -29,6 +29,9 @@ public class CourseEntity {
     @Column(name = "created_by")
     private UUID createdBy;
 
+    @Column(name = "teacher_id")
+    private UUID teacherId;
+
     @Column(name = "created_at", insertable = false, updatable = false)
     private Instant createdAt;
 
@@ -36,11 +39,17 @@ public class CourseEntity {
     }
 
     public CourseEntity(UUID id, String title, String description, String inviteCode, UUID createdBy) {
+        this(id, title, description, inviteCode, createdBy, null);
+    }
+
+    public CourseEntity(UUID id, String title, String description, String inviteCode,
+                        UUID createdBy, UUID teacherId) {
         this.id = id;
         this.title = title;
         this.description = description;
         this.inviteCode = inviteCode;
         this.createdBy = createdBy;
+        this.teacherId = teacherId;
     }
 
     public UUID getId() {
@@ -69,6 +78,14 @@ public class CourseEntity {
 
     public UUID getCreatedBy() {
         return createdBy;
+    }
+
+    public UUID getTeacherId() {
+        return teacherId;
+    }
+
+    public void assignTeacher(UUID teacherId) {
+        this.teacherId = teacherId;
     }
 
     public Instant getCreatedAt() {

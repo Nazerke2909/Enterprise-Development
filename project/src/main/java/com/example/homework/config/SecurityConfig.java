@@ -47,7 +47,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register").permitAll()
-                                                .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/verify-email").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/resend-verification").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/prometheus").permitAll()
                         .requestMatchers(HttpMethod.GET, "/", "/index.html", "/app.css", "/app.js",
                                 "/favicon.ico", "/assets/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/login", "/register", "/dashboard/**",
@@ -56,6 +58,7 @@ public class SecurityConfig {
                                 "/admin/**").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/assignments/*/approve").hasAnyRole(SENIOR, ADMIN)
+                        .requestMatchers(HttpMethod.POST, "/api/v1/assignments").hasAnyRole(SENIOR, ADMIN)
                         .requestMatchers("/api/v1/admin/**").hasRole(ADMIN)
                         .requestMatchers("/api/v1/**").hasAnyRole(SENIOR, JUNIOR, ADMIN)
                         .requestMatchers("/api/me").hasAnyRole(SENIOR, JUNIOR, ADMIN)

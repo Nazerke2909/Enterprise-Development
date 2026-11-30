@@ -2,11 +2,14 @@ package com.example.homework.config;
 
 import com.example.homework.domain.CannotModifySelf;
 import com.example.homework.domain.CourseNotFound;
+import com.example.homework.domain.InvalidCourseTeacher;
 import com.example.homework.domain.Role;
+import com.example.homework.domain.TeacherAssignedToCourses;
 import com.example.homework.domain.UserNotFound;
 import com.example.homework.handler.SystemLogEntry;
 import com.example.homework.persistence.AppUserEntity;
 import com.example.homework.persistence.AssignmentRepository;
+import com.example.homework.persistence.CourseEntity;
 import com.example.homework.persistence.CourseRecord;
 import com.example.homework.persistence.CourseRepository;
 import com.example.homework.persistence.EnrollmentRepository;
@@ -39,6 +42,7 @@ public class AdminService {
     private final SubmissionRepository submissions;
     private final NotificationRepository notifications;
     private final InMemoryLogStore logs;
+    private final RegistrationService registration;
 
     public AdminService(UserRepository users,
                         CourseRepository courses,
@@ -46,7 +50,8 @@ public class AdminService {
                         EnrollmentRepository enrollments,
                         SubmissionRepository submissions,
                         NotificationRepository notifications,
-                        InMemoryLogStore logs) {
+                        InMemoryLogStore logs,
+                        RegistrationService registration) {
         this.users = users;
         this.courses = courses;
         this.assignments = assignments;
@@ -54,6 +59,7 @@ public class AdminService {
         this.submissions = submissions;
         this.notifications = notifications;
         this.logs = logs;
+        this.registration = registration;
     }
 
     /** All users, ordered by username. */
@@ -61,6 +67,13 @@ public class AdminService {
     @Transactional(readOnly = true)
     public List<AppUserEntity> listUsers() {
         return users.findAllByOrderByUsernameAsc();
+    }
+
+    /** Create a user with the role selected by an administrator. */
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public AppUserEntity createUser(String username, String password, Role role) {
+        return registration.register(username, password, role);
     }
 
     /** Block a user so they can no longer authenticate. Admins cannot block themselves. */
@@ -88,6 +101,9 @@ public class AdminService {
     public AppUserEntity assignRole(UUID id, Role role, String actor) {
         AppUserEntity user = requireUser(id);
         guardSelf(user, actor, "change the role of");
+        if (user.getRole() == Role.TEACHER && role != Role.TEACHER && courses.existsByTeacherId(id)) {
+            throw new TeacherAssignedToCourses();
+        }
         user.changeRole(role);
         return users.saveAndFlush(user);
     }
@@ -97,6 +113,22 @@ public class AdminService {
     @Transactional(readOnly = true)
     public List<CourseRecord> listAllCourses() {
         return courses.findAll().stream().map(CourseRecord::from).toList();
+    }
+
+    /** Assign or unassign a course teacher. */
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public CourseRecord assignCourseTeacher(UUID courseId, UUID teacherId) {
+        CourseEntity course = courses.findById(courseId)
+                .orElseThrow(() -> new CourseNotFound(courseId.toString()));
+        if (teacherId != null) {
+            AppUserEntity teacher = requireUser(teacherId);
+            if (teacher.getRole() != Role.TEACHER || teacher.isBlocked()) {
+                throw new InvalidCourseTeacher();
+            }
+        }
+        course.assignTeacher(teacherId);
+        return CourseRecord.from(courses.saveAndFlush(course));
     }
 
     /** Remove a course entirely. */

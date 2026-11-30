@@ -34,7 +34,8 @@ public class TokenService {
         List<String> roles = authorities.stream()
                 .map(GrantedAuthority::getAuthority)
                 .filter(a -> a.equals(ROLE_PREFIX + Role.STUDENT.name())
-                        || a.equals(ROLE_PREFIX + Role.TEACHER.name()))
+                        || a.equals(ROLE_PREFIX + Role.TEACHER.name())
+                        || a.equals(ROLE_PREFIX + Role.ADMIN.name()))
                 .map(a -> a.startsWith(ROLE_PREFIX) ? a.substring(ROLE_PREFIX.length()) : a)
                 .sorted()
                 .toList();

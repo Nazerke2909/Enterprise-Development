@@ -27,6 +27,9 @@ public class AssignmentEntity {
     @Column(nullable = false, columnDefinition = "text")
     private String title;
 
+    @Column(columnDefinition = "text")
+    private String description;
+
         @Column(name = "created_by")
     private UUID createdBy;
 
@@ -60,10 +63,17 @@ public class AssignmentEntity {
 
     public AssignmentEntity(UUID id, String businessKey, AssignmentStatus status, String title,
                             UUID createdBy, UUID courseId, Instant deadline, Integer maxPoints) {
+        this(id, businessKey, status, title, createdBy, courseId, deadline, maxPoints, null);
+    }
+
+    public AssignmentEntity(UUID id, String businessKey, AssignmentStatus status, String title,
+                            UUID createdBy, UUID courseId, Instant deadline, Integer maxPoints,
+                            String description) {
         this.id = id;
         this.businessKey = businessKey;
         this.status = status;
         this.title = title;
+        this.description = description;
         this.createdBy = createdBy;
         this.courseId = courseId;
         this.deadline = deadline;
@@ -92,6 +102,14 @@ public class AssignmentEntity {
 
     public void changeTitle(String title) {
         this.title = title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void changeDescription(String description) {
+        this.description = description;
     }
 
         public UUID getCreatedBy() {

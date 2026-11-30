@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TokenServiceTest {
-    private final JwtProperties props = new JwtProperties(TestTokens.SECRET, "homework-control", Duration.ofMinutes(15));
+    private final JwtProperties props = new JwtProperties(TestTokens.SECRET, "quanta", Duration.ofMinutes(15));
     private final SecurityConfig config = new SecurityConfig();
     private final TokenService tokens = new TokenService(config.jwtEncoder(props), props);
 
@@ -27,7 +27,7 @@ class TokenServiceTest {
 
         assertEquals("alice", jwt.getSubject());
         assertEquals(List.of("TEACHER"), jwt.getClaimAsStringList("roles"));
-        assertEquals("homework-control", jwt.getClaimAsString("iss"));
+        assertEquals("quanta", jwt.getClaimAsString("iss"));
         assertTrue(jwt.getExpiresAt().isAfter(Instant.now()));
         assertEquals(900, tokens.expiresInSeconds());
     }
@@ -43,7 +43,7 @@ class TokenServiceTest {
 
     @Test
     void tokenSignedWithAnotherSecretIsRejected() {
-        JwtProperties other = new JwtProperties("another-secret-another-secret-0000000", "homework-control",
+        JwtProperties other = new JwtProperties("another-secret-another-secret-0000000", "quanta",
                 Duration.ofMinutes(15));
         String forged = new TokenService(config.jwtEncoder(other), other)
                 .issue("alice", List.of(new SimpleGrantedAuthority("ROLE_TEACHER")));
@@ -54,6 +54,6 @@ class TokenServiceTest {
     @Test
     void shortSecretFailsAtStartup() {
         assertThrows(IllegalStateException.class,
-                () -> new JwtProperties("secret", "homework-control", Duration.ofMinutes(15)));
+                () -> new JwtProperties("secret", "quanta", Duration.ofMinutes(15)));
     }
 }
