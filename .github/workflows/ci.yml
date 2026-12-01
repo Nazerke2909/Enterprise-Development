@@ -37,3 +37,21 @@ jobs:
           context: ./project
           push: true
           tags: ghcr.io/nazerke2909/quanta:latest
+
+  deploy:
+    needs: docker
+    runs-on: [self-hosted, Windows, X64]
+    permissions:
+      packages: read
+    steps:
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Deploy application
+        shell: powershell
+        run: |
+          cd "C:\narxoz\корп разраб\Enterprise-Development\Enterprise-Development"
+          docker compose pull
+          docker compose up -d
