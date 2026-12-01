@@ -778,7 +778,7 @@
 
         $("#sidebar").innerHTML =
             '<div class="brand">' +
-            '<div class="brand-logo brand-logo-q">Q</div>' +
+            '<div class="brand-logo brand-logo-q"><span class="brand-logo-animation" aria-hidden="true"></span></div>' +
             '<div class="brand-text"><b>Quanta</b></div>' +
             "</div>" +
             navHtml +
@@ -798,7 +798,7 @@
 
         $("#topbar").innerHTML =
             '<button class="brand-toggle" id="brand-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" title="Открыть меню">' +
-            '<span class="brand-logo brand-logo-q">Q</span><span class="brand-text">Quanta</span></button>' +
+            '<span class="brand-logo brand-logo-q"><span class="brand-logo-animation" aria-hidden="true"></span></span><span class="brand-text">Quanta</span></button>' +
             '<div class="topbar-actions">' +
             '<a class="btn btn-ghost btn-icon" href="#/notifications" aria-label="Уведомления">' + icon("notifications") + "</a>" +
             '<div class="avatar sm" title="' + esc(meName()) + '">' + esc(initials(meName())) + "</div>" +
@@ -1061,7 +1061,7 @@
         document.title = (state.locale === "en" ? "Sign in" : "Вход") + " — Quanta";
         view.innerHTML =
             '<div class="auth-wrap"><div class="auth-card">' +
-            '<div class="auth-brand"><div class="brand-logo brand-logo-q">Q</div>' +
+            '<div class="auth-brand"><div class="brand-logo brand-logo-q"><span class="brand-logo-animation" aria-hidden="true"></span></div>' +
             "<h1>С возвращением</h1><p>Войдите, чтобы продолжить работу</p></div>" +
             '<form id="login-form">' +
             '<div class="field"><label for="l-user">Email</label>' +
@@ -1101,7 +1101,7 @@
         document.title = (state.locale === "en" ? "Sign up" : "Регистрация") + " — Quanta";
         view.innerHTML =
             '<div class="auth-wrap"><div class="auth-card">' +
-            '<div class="auth-brand"><div class="brand-logo brand-logo-q">Q</div>' +
+            '<div class="auth-brand"><div class="brand-logo brand-logo-q"><span class="brand-logo-animation" aria-hidden="true"></span></div>' +
             "<h1>Создать аккаунт</h1><p>Регистрация студента</p></div>" +
             '<form id="reg-form">' +
             '<div class="field"><label for="r-user">Email *</label>' +
@@ -1138,7 +1138,7 @@
         var email = sessionStorage.getItem("pendingVerificationEmail") || "";
         view.innerHTML =
             '<div class="auth-wrap"><div class="auth-card">' +
-            '<div class="auth-brand"><div class="brand-logo brand-logo-q">Q</div>' +
+            '<div class="auth-brand"><div class="brand-logo brand-logo-q"><span class="brand-logo-animation" aria-hidden="true"></span></div>' +
             "<h1>Подтвердите email</h1><p>Введите код из письма</p></div>" +
             '<form id="verify-form">' +
             '<div class="field"><label for="v-email">Email *</label>' +
