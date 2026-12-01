@@ -18,9 +18,7 @@ services:
     restart: unless-stopped
 
   app:
-    build:
-      context: ./project
-      dockerfile: Dockerfile
+    image: ghcr.io/nazerke2909/quanta:latest
     environment:
       SPRING_PROFILES_ACTIVE: prod
       CSS_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-css}
@@ -40,7 +38,7 @@ services:
       ADMIN_USERNAME: ${ADMIN_USERNAME:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     ports:
-      - "${APP_PORT:-8080}:8080"
+      - "${APP_PORT:-8082}:8080"
     volumes:
       - uploads:/app/uploads
     depends_on:
