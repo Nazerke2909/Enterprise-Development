@@ -778,7 +778,7 @@
 
         $("#sidebar").innerHTML =
             '<div class="brand">' +
-            '<div class="brand-logo brand-logo-q">Q</div>' +
+            '<div class="brand-logo brand-logo-q"><span class="brand-logo-animation" aria-hidden="true"></span></div>' +
             '<div class="brand-text"><b>Quanta</b></div>' +
             "</div>" +
             navHtml +
@@ -798,7 +798,7 @@
 
         $("#topbar").innerHTML =
             '<button class="brand-toggle" id="brand-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" title="Открыть меню">' +
-            '<span class="brand-logo brand-logo-q">Q</span><span class="brand-text">Quanta</span></button>' +
+            '<span class="brand-logo brand-logo-q"><span class="brand-logo-animation" aria-hidden="true"></span></span><span class="brand-text">Quanta</span></button>' +
             '<div class="topbar-actions">' +
             '<a class="btn btn-ghost btn-icon" href="#/notifications" aria-label="Уведомления">' + icon("notifications") + "</a>" +
             '<div class="avatar sm" title="' + esc(meName()) + '">' + esc(initials(meName())) + "</div>" +
@@ -849,11 +849,69 @@
         }
         var b = $(".sidebar-backdrop");
         if (b) b.remove();
-    }
+        }
     function toggleMobileNav() {
         var sb = $("#sidebar");
         if (sb && sb.classList.contains("open")) closeMobileNav();
         else openMobileNav();
+    }
+
+        /* --- hover-меню: выезжает при наведении на левый край экрана --- */
+    function initHoverNav() {
+        var sb = $("#sidebar");
+        if (!sb) return;
+
+        var hideTimer = null;
+        // Ширина зоны захвата у левого края экрана, при наведении на которую
+        // выезжает меню (px). Соответствует ~30vw, но ограничено сверху.
+        var TRIGGER_WIDTH = Math.min(Math.round(window.innerWidth * 0.30), 420);
+
+        function reveal() {
+            if (sb.hidden) return;
+            if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+            sb.classList.add("hover-reveal");
+            sb.removeAttribute("inert");
+            sb.setAttribute("aria-hidden", "false");
+        }
+
+        function conceal() {
+            if (hideTimer) clearTimeout(hideTimer);
+            hideTimer = setTimeout(function () {
+                if (sb.classList.contains("open")) return;
+                sb.classList.remove("hover-reveal");
+                sb.setAttribute("aria-hidden", "true");
+                sb.setAttribute("inert", "");
+            }, 180);
+        }
+
+        // Определяем «горячую» зону по координате курсора, а НЕ по прозрачному
+        // оверлею-перехватчику. Раньше зона захвата была отдельным элементов
+        // поверх страницы и перехватывала клики по ссылкам меню и контенту.
+        // Теперь оверлея нет — клики всегда доходят до элементов под курсором.
+        function onMove(e) {
+            if (sb.classList.contains("open")) return; // на мобиле открыто вручную
+            var x = e.clientX;
+            var sbRect = sb.getBoundingClientRect();
+            // Пока курсор над самим меню (когда оно видно) — держим открытым.
+            var overSidebar = sb.classList.contains("hover-reveal") &&
+                x <= sbRect.right;
+            if (x <= TRIGGER_WIDTH || overSidebar) {
+                reveal();
+            } else {
+                conceal();
+            }
+        }
+
+        function onResize() {
+            TRIGGER_WIDTH = Math.min(Math.round(window.innerWidth * 0.30), 420);
+        }
+
+        document.addEventListener("mousemove", onMove);
+        window.addEventListener("resize", onResize);
+        // Клик по ссылке меню — закрываем выдвинутое по наведению меню.
+        sb.addEventListener("click", function (e) {
+            if (e.target.closest("a")) conceal();
+        });
     }
 
     /* ---------------------------------------------------- shared helpers */
@@ -1003,7 +1061,7 @@
         document.title = (state.locale === "en" ? "Sign in" : "Вход") + " — Quanta";
         view.innerHTML =
             '<div class="auth-wrap"><div class="auth-card">' +
-            '<div class="auth-brand"><div class="brand-logo brand-logo-q">Q</div>' +
+            '<div class="auth-brand"><div class="brand-logo brand-logo-q"><span class="brand-logo-animation" aria-hidden="true"></span></div>' +
             "<h1>С возвращением</h1><p>Войдите, чтобы продолжить работу</p></div>" +
             '<form id="login-form">' +
             '<div class="field"><label for="l-user">Email</label>' +
@@ -1043,7 +1101,7 @@
         document.title = (state.locale === "en" ? "Sign up" : "Регистрация") + " — Quanta";
         view.innerHTML =
             '<div class="auth-wrap"><div class="auth-card">' +
-            '<div class="auth-brand"><div class="brand-logo brand-logo-q">Q</div>' +
+            '<div class="auth-brand"><div class="brand-logo brand-logo-q"><span class="brand-logo-animation" aria-hidden="true"></span></div>' +
             "<h1>Создать аккаунт</h1><p>Регистрация студента</p></div>" +
             '<form id="reg-form">' +
             '<div class="field"><label for="r-user">Email *</label>' +
@@ -1080,7 +1138,7 @@
         var email = sessionStorage.getItem("pendingVerificationEmail") || "";
         view.innerHTML =
             '<div class="auth-wrap"><div class="auth-card">' +
-            '<div class="auth-brand"><div class="brand-logo brand-logo-q">Q</div>' +
+            '<div class="auth-brand"><div class="brand-logo brand-logo-q"><span class="brand-logo-animation" aria-hidden="true"></span></div>' +
             "<h1>Подтвердите email</h1><p>Введите код из письма</p></div>" +
             '<form id="verify-form">' +
             '<div class="field"><label for="v-email">Email *</label>' +
@@ -2251,8 +2309,10 @@
     /* ---------------------------------------------------------------- 404 */
     route("/404", function () { renderNotFound(); });
 
-    /* --------------------------------------------------------------- BOOT */
+
+        /* --------------------------------------------------------------- BOOT */
     function boot() {
+        initHoverNav();
         if (state.token && !state.me) {
             // have token but no cached me — validate
             api("GET", "/api/me").then(function (r) {

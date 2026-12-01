@@ -51,7 +51,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/resend-verification").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/prometheus").permitAll()
                         .requestMatchers(HttpMethod.GET, "/", "/index.html", "/app.css", "/app.js",
-                                "/favicon.ico", "/assets/**").permitAll()
+                                "/cosmos.js", "/favicon.ico", "/assets/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/login", "/register", "/dashboard/**",
                                 "/courses/**", "/assignments/**", "/submissions/**", "/grading/**",
                                 "/gradebook/**", "/notifications/**", "/profile", "/settings",

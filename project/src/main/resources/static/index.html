@@ -5,12 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Quanta</title>
     <meta name="description" content="Платформа для управления домашними заданиями: курсы, задания, проверка и оценки.">
+    <link rel="icon" type="image/png" href="/brand-animation/logo_main.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/app.css?v=5">
+
+    <link rel="stylesheet" href="/app.css?v=13">
 </head>
 <body>
+    <div id="item-hover-zone" class="sidebar-hover-zone" aria-hidden="true"></div>
+
+    <canvas id="ascii-cosmos" aria-hidden="true"></canvas>
+
     <div id="app" class="app-shell">
         <aside id="sidebar" class="sidebar" hidden></aside>
         <div class="main-column">
@@ -21,7 +27,7 @@
 
     <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
     <div id="modal-root"></div>
-
-    <script src="/app.js?v=11" defer></script>
+    <script src="/cosmos.js?v=1" defer></script>
+    <script src="/app.js?v=14" defer></script>
 </body>
 </html>
