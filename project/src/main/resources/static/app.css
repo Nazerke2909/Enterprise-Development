@@ -190,14 +190,14 @@ code, .mono { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospa
     animation: brand-logo-loop 1.6s steps(1, end) infinite;
 }
 @keyframes brand-logo-loop {
-    0%, 24.99% { background-image: url("/brand-animation/1.png"); }
-    25%, 49.99% { background-image: url("/brand-animation/2.png"); }
-    50%, 74.99% { background-image: url("/brand-animation/3.png"); }
-    75%, 99.99% { background-image: url("/brand-animation/4.png"); }
-    100% { background-image: url("/brand-animation/1.png"); }
+    0%, 24.99% { background-image: url("/assets/brand-animation/1.png"); }
+    25%, 49.99% { background-image: url("/assets/brand-animation/2.png"); }
+    50%, 74.99% { background-image: url("/assets/brand-animation/3.png"); }
+    75%, 99.99% { background-image: url("/assets/brand-animation/4.png"); }
+    100% { background-image: url("/assets/brand-animation/1.png"); }
 }
 @media (prefers-reduced-motion: reduce) {
-    .brand-logo-animation { animation: none; background-image: url("/brand-animation/1.png"); }
+    .brand-logo-animation { animation: none; background-image: url("/assets/brand-animation/1.png"); }
 }
 .brand-logo .ui-icon { width: 24px; height: 24px; }
 
