@@ -187,7 +187,7 @@ code, .mono { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospa
     border-radius: inherit;
     background-position: center;
     background-size: cover;
-    animation: brand-logo-loop 1.6s steps(1, end) infinite;
+    animation: brand-logo-loop 1s steps(1, end) infinite;
 }
 @keyframes brand-logo-loop {
     0%, 24.99% { background-image: url("/assets/brand-animation/1.png"); }
