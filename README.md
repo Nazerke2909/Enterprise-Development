@@ -1,5 +1,9 @@
 # Product
 
+[![CI](https://github.com/Nazerke2909/Enterprise-Development/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Nazerke2909/Enterprise-Development/actions/workflows/ci.yml)
+
+[Changelog](CHANGELOG.md)
+
 This project is a simple web-based system for managing homework assignments.
 It allows teachers and students to follow the progress of an assignment from
 the moment it is assigned until it is finally approved.
@@ -113,6 +117,18 @@ A duplicate `business_key` becomes `DuplicateAssignment` (unchecked, in `domain`
 
 API: `POST /api/v1/assignments`, `GET /api/v1/assignments/{id}`.
 
+## Downstream notifications
+
+After an assignment status change commits, the application sends one
+`POST /notifications` request to `CSS_DOWNSTREAM_URL`. The JSON body contains
+`assignmentId` and `status`. The connect and read timeouts both use
+`CSS_DOWNSTREAM_TIMEOUT` (2 seconds by default).
+
+This notification is a side effect: a timeout, HTTP 429/5xx, or another 4xx
+does not undo the committed status or change the successful application
+response. The failure is logged and the request is not retried. Invalid or
+duplicate status transitions do not trigger another notification.
+
 ## Docker Compose
 
 Copy `.env.example` to `.env` and set local credentials, then start the services:
@@ -130,6 +146,46 @@ and `uploads` named volumes and survive `docker compose down`;
 `docker compose down -v` removes both volumes.
 The app runs as a non-root user and its health status is reported by
 `docker compose ps`.
+
+To build and run the local image instead of pulling it from GHCR:
+
+```powershell
+docker compose pull postgres
+docker build -t quanta:local .\project
+$env:APP_IMAGE = "quanta:local"
+docker compose up -d --pull never app
+docker compose ps app
+docker inspect --format '{{.State.Health.Status}}' quanta-app
+```
+
+Wait for the health check to finish; the final command should print `healthy`.
+To return to the GHCR image in the same PowerShell session, clear the override:
+
+```powershell
+Remove-Item Env:APP_IMAGE -ErrorAction SilentlyContinue
+docker compose pull app
+docker compose up -d app
+```
+
+The workflow builds and publishes the app image to GHCR after CI passes on
+`main`. To update the app on this computer, first make sure Docker Desktop is
+running and log in to GHCR if the package is private:
+
+```powershell
+docker login ghcr.io -u YOUR_GITHUB_USERNAME
+```
+
+When prompted for a password, enter a GitHub token with package read access.
+Then, from the repository root, pull and restart the app:
+
+```powershell
+docker compose pull app
+docker compose up -d app
+docker compose ps
+```
+
+No SSH server or automatic deployment is required. The image is published by
+CI only from `main`, so merge changes there before pulling the new image.
 
 # Student features
 

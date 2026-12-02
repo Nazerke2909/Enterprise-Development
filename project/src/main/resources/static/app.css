@@ -186,14 +186,16 @@ code, .mono { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospa
     height: 100%;
     border-radius: inherit;
     background-position: center;
-    background-size: cover;
-    animation: brand-logo-loop 1s steps(1, end) infinite;
+    background-size: 120%;
+    animation: brand-logo-loop 1.4s steps(1, end) infinite;
 }
 @keyframes brand-logo-loop {
-    0%, 24.99% { background-image: url("/assets/brand-animation/1.png"); }
-    25%, 49.99% { background-image: url("/assets/brand-animation/2.png"); }
-    50%, 74.99% { background-image: url("/assets/brand-animation/3.png"); }
-    75%, 99.99% { background-image: url("/assets/brand-animation/4.png"); }
+    0%, 16.66% { background-image: url("/assets/brand-animation/1.png"); }
+    16.67%, 33.32% { background-image: url("/assets/brand-animation/2.png"); }
+    33.33%, 49.99% { background-image: url("/assets/brand-animation/3.png"); }
+    50%, 66.66% { background-image: url("/assets/brand-animation/4.png"); }
+    66.67%, 83.32% { background-image: url("/assets/brand-animation/3.png"); }
+    83.33%, 99.99% { background-image: url("/assets/brand-animation/2.png"); }
     100% { background-image: url("/assets/brand-animation/1.png"); }
 }
 @media (prefers-reduced-motion: reduce) {
