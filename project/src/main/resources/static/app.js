@@ -1190,8 +1190,9 @@
     });
 
     function renderUserDashboard(host) {
+        var coursesUrl = isTeacher() ? "/api/v1/courses/teaching" : "/api/v1/courses/mine";
         Promise.all([
-            api("GET", "/api/v1/courses/mine"),
+            api("GET", coursesUrl),
             api("GET", "/api/v1/assignments"),
             loadNotifications()
         ]).then(function (results) {
