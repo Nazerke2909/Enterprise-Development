@@ -1,7 +1,51 @@
-package com. example.homework.client;
+package com.example.homework.client;
 
-import java.net. URI;
+import com.example.homework.domain.AssignmentId;
+import com.example.homework.domain.AssignmentStatus;
+import com.example.homework.domain.DownstreamRejected;
+import com.example.homework.domain.DownstreamUnavailable;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
+
+import java.net.URI;
 import java.time.Duration;
+import java.util.Map;
 
-public record DownstreamEndpoint(URI baseUrl, Duration timeout) {
+public class DownstreamEndpoint {
+    private final URI baseUrl;
+    private final Duration timeout;
+    private final RestClient restClient;
+
+    public DownstreamEndpoint(URI baseUrl, Duration timeout, RestClient restClient) {
+        this.baseUrl = baseUrl;
+        this.timeout = timeout;
+        this.restClient = restClient;
+    }
+
+    public URI baseUrl() {
+        return baseUrl;
+    }
+
+    public Duration timeout() {
+        return timeout;
+    }
+
+    public void notifyStatusChanged(AssignmentId id, AssignmentStatus status) {
+        try {
+            restClient.post()
+                    .uri("/notifications")
+                    .body(Map.of("assignmentId", id.value(), "status", status.name()))
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientResponseException ex) {
+            int statusCode = ex.getStatusCode().value();
+            if (statusCode == 429 || statusCode >= 500) {
+                throw new DownstreamUnavailable("downstream unavailable", ex);
+            }
+            throw new DownstreamRejected("downstream rejected the request", ex);
+        } catch (ResourceAccessException ex) {
+            throw new DownstreamUnavailable("downstream unavailable", ex);
+        }
+    }
 }
