@@ -156,6 +156,10 @@
         "Перейти к курсам": "Go to courses",
         "Тишина": "No activity",
         "Пользователи": "Users",
+        "Статистика": "Statistics",
+        "Логи": "Logs",
+        "Сдачи": "Submissions",
+        "Пользователи, курсы, статистика и логи.": "Users, courses, statistics, and logs.",
         "Сдано работ": "Submitted work",
         "Студенты": "Students",
         "Админы": "Admins",
@@ -493,7 +497,7 @@
     function isAdmin() { return roleOf() === "ADMIN"; }
     function isTeacher() { var r = roleOf(); return r === "TEACHER" || r === "ADMIN"; }
     function isStudent() { return roleOf() === "STUDENT"; }
-    function meName() { return (state.me && state.me.username) || state.profile.displayName || (state.locale === "en" ? "guest" : "гость"); }
+    function meName() { return state.profile.displayName || (state.me && state.me.username) || (state.locale === "en" ? "guest" : "гость"); }
 
     /* ------------------------------------------------------------- toasts */
     function toast(title, msg, kind) {
@@ -1262,6 +1266,7 @@
                     '<a class="btn btn-ghost" href="/admin?tab=logs">Системные логи</a>' +
                     '<a class="btn btn-ghost" href="/notifications">Уведомления</a>' +
                     "</div>") + "</div>";
+            applyLocale(host);
         }).catch(function () { handleError({ status: 0, data: null }, "Ошибка загрузки"); });
     }
 
@@ -2002,7 +2007,7 @@
             '<div><h2>' + esc(meName()) + "</h2>" +
             '<span class="badge badge-violet mt-1">' + esc(roleLabel) + "</span></div></div>" +
             '<hr class="divider">' +
-            '<div class="row between"><span class="muted">Имя пользователя</span><b>' + esc(meName()) + "</b></div>" +
+            '<div class="row between"><span class="muted">Имя пользователя</span><b>' + esc(state.me && state.me.username) + "</b></div>" +
             '<div class="row between mt-1"><span class="muted">Роль</span><b>' + esc(role) + "</b></div>" +
             '<div class="row between mt-1"><span class="muted">Отображаемое имя</span><b>' + esc(display || "—") + "</b></div>" +
             "</div>" +
@@ -2288,6 +2293,7 @@
                 ["Сдачи", s.totalSubmissions, "submissions"], ["Уведомления", s.totalNotifications, "notifications"]
             ];
             host.innerHTML = '<div class="grid cols-4">' + items.map(function (i) { return statCard(i[0], i[1] || 0, i[2]); }).join("") + "</div>";
+            applyLocale(host);
         });
     }
 
@@ -2307,6 +2313,7 @@
                 : emptyState("logs", "Логов нет", "Нет записей.");
             host.innerHTML = '<div class="card"><div class="card-head"><h2>Системные логи</h2>' +
                 '<div class="spacer"></div><button class="btn btn-sm btn-ghost" id="reload-logs">Обновить</button></div>' + body + "</div>";
+            applyLocale(host);
             $("#reload-logs").addEventListener("click", function () { renderAdminLogs(host); });
         });
     }
