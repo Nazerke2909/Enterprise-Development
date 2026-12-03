@@ -1068,8 +1068,8 @@
             '<div class="auth-brand"><div class="brand-logo brand-logo-q"><span class="brand-logo-animation" aria-hidden="true"></span></div>' +
             "<h1>С возвращением</h1><p>Войдите, чтобы продолжить работу</p></div>" +
             '<form id="login-form">' +
-            '<div class="field"><label for="l-user">Email</label>' +
-            '<input id="l-user" type="email" autocomplete="email" placeholder="student@example.com" required></div>' +
+            '<div class="field"><label for="l-user">Username or email</label>' +
+            '<input id="l-user" type="text" autocomplete="username" placeholder="student@example.com or username" required></div>' +
             '<div class="field"><label for="l-pass">Пароль</label>' +
             '<input id="l-pass" type="password" autocomplete="current-password" placeholder="••••••••" required></div>' +
             '<button class="btn btn-primary btn-block" type="submit" id="l-btn">Войти</button>' +
