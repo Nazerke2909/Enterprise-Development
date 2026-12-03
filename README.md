@@ -147,22 +147,19 @@ and `uploads` named volumes and survive `docker compose down`;
 The app runs as a non-root user and its health status is reported by
 `docker compose ps`.
 
-To build and run the local image instead of pulling it from GHCR:
+To build the app from the local source and start it with Docker Compose:
 
 ```powershell
-docker compose pull postgres
-docker build -t quanta:local .\project
-$env:APP_IMAGE = "quanta:local"
-docker compose up -d --pull never app
+docker compose --profile mailpit up -d --build
 docker compose ps app
 docker inspect --format '{{.State.Health.Status}}' quanta-app
 ```
 
-Wait for the health check to finish; the final command should print `healthy`.
-To return to the GHCR image in the same PowerShell session, clear the override:
+The `--build` option rebuilds the app image from `project/` before starting it;
+no `APP_IMAGE` override is needed. Wait for the health check to finish; the
+final command should print `healthy`. To switch back to the published GHCR image:
 
 ```powershell
-Remove-Item Env:APP_IMAGE -ErrorAction SilentlyContinue
 docker compose pull app
 docker compose up -d app
 ```

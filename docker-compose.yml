@@ -19,6 +19,8 @@ services:
 
   app:
     image: ${APP_IMAGE:-ghcr.io/nazerke2909/quanta:latest}
+    build:
+      context: ./project
     container_name: quanta-app
     environment:
       SPRING_PROFILES_ACTIVE: prod
