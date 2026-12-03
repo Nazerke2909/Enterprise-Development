@@ -603,9 +603,7 @@
         state.notifications = [];
         sessionStorage.removeItem(TOKEN_KEY);
         sessionStorage.removeItem(ME_KEY);
-        if (redirect !== false) navigate("/login");
-        else location.hash = "#/login";
-        render();
+        navigate("/login", redirect === false);
     }
 
     function loadNotifications() {
@@ -627,14 +625,18 @@
         try { return decodeURIComponent(s); } catch (e) { return s; }
     }
 
-    function parseHash() {
-        var h = location.hash.replace(/^#/, "");
-        if (!h || h === "/") return { path: "/", query: {} };
-        var qIndex = h.indexOf("?");
-        var path = qIndex === -1 ? h : h.slice(0, qIndex);
+    function parseLocation() {
+        var routeUrl = location.pathname + location.search;
+        if (location.hash.indexOf("#/") === 0) {
+            routeUrl = location.hash.slice(1);
+            history.replaceState(null, "", routeUrl);
+        }
+        if (!routeUrl || routeUrl === "/") return { path: "/", query: {} };
+        var qIndex = routeUrl.indexOf("?");
+        var path = qIndex === -1 ? routeUrl : routeUrl.slice(0, qIndex);
         var query = {};
         if (qIndex !== -1) {
-            h.slice(qIndex + 1).split("&").forEach(function (kv) {
+            routeUrl.slice(qIndex + 1).split("&").forEach(function (kv) {
                 if (!kv) return;
                 var eq = kv.indexOf("=");
                 var k = eq === -1 ? kv : kv.slice(0, eq);
@@ -671,24 +673,26 @@
         return null;
     }
 
-    function navigate(path) {
-        var target = "#" + path;
-        if ((location.hash || "") === target) { render(); return; }
-        location.hash = path;
+    function navigate(path, replace) {
+        var current = location.pathname + location.search;
+        if (current === path) { render(); return; }
+        if (replace) history.replaceState(null, "", path);
+        else history.pushState(null, "", path);
+        render();
     }
 
     function isPublic(path) { return path === "/login" || path === "/register" || path === "/verify-email"; }
 
     function render() {
         closeMobileNav();
-        var parsed = parseHash();
+        var parsed = parseLocation();
         var path = parsed.path;
-        if (path === "/" && state.token) { location.hash = "#/dashboard"; return; }
-        if (path === "/" && !state.token) { location.hash = "#/login"; return; }
+        if (path === "/" && state.token) { navigate("/dashboard", true); return; }
+        if (path === "/" && !state.token) { navigate("/login", true); return; }
         var match = matchRoute(path);
 
-        if (!isPublic(path) && !state.token) { location.hash = "#/login"; return; }
-        if (isPublic(path) && state.token) { location.hash = "#/dashboard"; return; }
+        if (!isPublic(path) && !state.token) { navigate("/login", true); return; }
+        if (isPublic(path) && state.token) { navigate("/dashboard", true); return; }
 
         var view = $("#view");
         view.innerHTML = "";
@@ -730,7 +734,7 @@
             '<div class="code">404</div>' +
             '<h2>' + esc(title || "Страница не найдена") + '</h2>' +
             '<p>' + esc(msg || "Возможно, ссылка устарела или вы ввели неверный адрес.") + '</p>' +
-            '<a class="btn btn-primary" href="#/' + (state.token ? "dashboard" : "login") + '">' +
+            '<a class="btn btn-primary" href="/' + (state.token ? "dashboard" : "login") + '">' +
             (state.token ? "На главную" : "Ко входу") + '</a>' +
             '</div></div>';
         applyLocale(document.body);
@@ -744,7 +748,7 @@
 
         var role = roleOf();
         var roleLabel = role === "ADMIN" ? "Администратор" : role === "TEACHER" ? "Преподаватель" : "Студент";
-        var active = parseHash().path;
+        var active = parseLocation().path;
 
         var links = [
             { section: "Основное" },
@@ -771,7 +775,7 @@
             var isActive = l.href === "/dashboard"
                 ? active === l.href
                 : active === l.href || active.indexOf(l.href + "/") === 0 || (l.href === "/assignments" && active.indexOf("/submissions") === 0);
-            return '<a class="nav-link' + (isActive ? " active" : "") + '" href="#' + l.href + '">' +
+            return '<a class="nav-link' + (isActive ? " active" : "") + '" href="' + l.href + '">' +
                 '<span class="ico">' + icon(l.ico) + '</span>' + esc(l.label) +
                 "</a>";
         }).join("");
@@ -800,7 +804,7 @@
             '<button class="brand-toggle" id="brand-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" title="Открыть меню">' +
             '<span class="brand-logo brand-logo-q"><span class="brand-logo-animation" aria-hidden="true"></span></span><span class="brand-text">Quanta</span></button>' +
             '<div class="topbar-actions">' +
-            '<a class="btn btn-ghost btn-icon" href="#/notifications" aria-label="Уведомления">' + icon("notifications") + "</a>" +
+            '<a class="btn btn-ghost btn-icon" href="/notifications" aria-label="Уведомления">' + icon("notifications") + "</a>" +
             '<div class="avatar sm" title="' + esc(meName()) + '">' + esc(initials(meName())) + "</div>" +
             "</div>";
 
@@ -1064,13 +1068,13 @@
             '<div class="auth-brand"><div class="brand-logo brand-logo-q"><span class="brand-logo-animation" aria-hidden="true"></span></div>' +
             "<h1>С возвращением</h1><p>Войдите, чтобы продолжить работу</p></div>" +
             '<form id="login-form">' +
-            '<div class="field"><label for="l-user">Email</label>' +
-            '<input id="l-user" type="email" autocomplete="email" placeholder="student@example.com" required></div>' +
+            '<div class="field"><label for="l-user">Username or email</label>' +
+            '<input id="l-user" type="text" autocomplete="username" placeholder="student@example.com or username" required></div>' +
             '<div class="field"><label for="l-pass">Пароль</label>' +
             '<input id="l-pass" type="password" autocomplete="current-password" placeholder="••••••••" required></div>' +
             '<button class="btn btn-primary btn-block" type="submit" id="l-btn">Войти</button>' +
             "</form>" +
-            '<div class="auth-alt">Нет аккаунта? <a href="#/register">Зарегистрироваться</a></div>' +
+            '<div class="auth-alt">Нет аккаунта? <a href="/register">Зарегистрироваться</a></div>' +
             "</div></div>";
 
         $("#login-form", view).addEventListener("submit", function (e) {
@@ -1112,7 +1116,7 @@
             '<input id="r-pass2" type="password" autocomplete="new-password" minlength="6" required></div>' +
             '<button class="btn btn-primary btn-block" type="submit" id="r-btn">Создать аккаунт</button>' +
             "</form>" +
-            '<div class="auth-alt">Уже есть аккаунт? <a href="#/login">Войти</a></div>' +
+            '<div class="auth-alt">Уже есть аккаунт? <a href="/login">Войти</a></div>' +
             "</div></div>";
 
         $("#reg-form", view).addEventListener("submit", function (e) {
@@ -1148,7 +1152,7 @@
             '<button class="btn btn-primary btn-block" type="submit" id="v-btn">Подтвердить</button>' +
             "</form>" +
             '<button class="btn btn-secondary btn-block" type="button" id="v-resend" style="margin-top:12px">Отправить код ещё раз</button>' +
-            '<div class="auth-alt"><a href="#/login">Вернуться ко входу</a></div>' +
+            '<div class="auth-alt"><a href="/login">Вернуться ко входу</a></div>' +
             "</div></div>";
         $("#v-email", view).value = email;
 
@@ -1205,14 +1209,14 @@
             });
             var courseGrid = courses.length
                 ? '<div class="course-grid">' + courses.map(function (c) {
-                    return '<a class="course-card" href="#/courses/' + c.id + '">' +
+                    return '<a class="course-card" href="/courses/' + c.id + '">' +
                         '<div class="course-card-cover"><div class="course-card-mark">' + esc(initials(c.title)) + "</div></div>" +
                         '<div class="course-card-body"><h3>' + esc(c.title) + "</h3>" +
                         '<p>' + esc((c.description || "Без описания").slice(0, 90)) + "</p>" +
                         '<div class="course-card-meta"><span class="chip mono">' + esc(c.inviteCode) + "</span></div></div>" +
                         "</a>";
                 }).join("") + "</div>"
-                : '<div class="card">' + emptyState("courses", "Пока нет курсов", "Присоединяйтесь по коду приглашения.", '<a class="btn btn-sm btn-primary" href="#/courses">Перейти к курсам</a>') + "</div>";
+                : '<div class="card">' + emptyState("courses", "Пока нет курсов", "Присоединяйтесь по коду приглашения.", '<a class="btn btn-sm btn-primary" href="/courses">Перейти к курсам</a>') + "</div>";
 
             var recent = notifs.length
                 ? notifs.slice(0, 5).map(function (n) {
@@ -1227,7 +1231,7 @@
                 '<div class="dashboard-courses">' + courseGrid + "</div>" +
                 '<aside class="dashboard-notifications">' +
                 '<div class="notification-panel-head"><h2>' + (state.locale === "en" ? "Notifications" : "Уведомления") + "</h2>" +
-                '<a class="btn btn-sm btn-ghost" href="#/notifications">' + (state.locale === "en" ? "View all" : "Все") + "</a></div>" +
+                '<a class="btn btn-sm btn-ghost" href="/notifications">' + (state.locale === "en" ? "View all" : "Все") + "</a></div>" +
                 recent +
                 "</aside></div>";
             applyLocale(host);
@@ -1253,10 +1257,10 @@
                 "</div>" +
                 '<div class="mt-3">' + card("Быстрые действия",
                     '<div class="row wrap gap-sm">' +
-                    '<a class="btn btn-primary" href="#/admin">Управление пользователями</a>' +
-                    '<a class="btn btn-ghost" href="#/admin?tab=courses">Курсы платформы</a>' +
-                    '<a class="btn btn-ghost" href="#/admin?tab=logs">Системные логи</a>' +
-                    '<a class="btn btn-ghost" href="#/notifications">Уведомления</a>' +
+                    '<a class="btn btn-primary" href="/admin">Управление пользователями</a>' +
+                    '<a class="btn btn-ghost" href="/admin?tab=courses">Курсы платформы</a>' +
+                    '<a class="btn btn-ghost" href="/admin?tab=logs">Системные логи</a>' +
+                    '<a class="btn btn-ghost" href="/notifications">Уведомления</a>' +
                     "</div>") + "</div>";
         }).catch(function () { handleError({ status: 0, data: null }, "Ошибка загрузки"); });
     }
@@ -1320,7 +1324,7 @@
                         '<p class="soft small mt-2 grow">' + esc(c.description || "Без описания") + "</p>" +
                         '<div class="row between mt-2" style="border-top:1px solid var(--glass-border);padding-top:12px">' +
                         '<span class="chip mono">' + esc(c.inviteCode) + "</span>" +
-                        '<a class="btn btn-sm btn-ghost" href="#/courses/' + c.id + '">Открыть →</a>' +
+                        '<a class="btn btn-sm btn-ghost" href="/courses/' + c.id + '">Открыть →</a>' +
                         "</div></div>";
                 }).join("") + "</div>"
                 : '<div class="card">' + emptyState("courses", "Курсов пока нет",
@@ -1357,7 +1361,7 @@
 
             var tab = query.tab || "files";
             var header =
-                '<div class="breadcrumbs crumbs"><a href="#/courses">Курсы</a><span class="sep">/</span><span>' + esc(course.title) + "</span></div>" +
+                '<div class="breadcrumbs crumbs"><a href="/courses">Курсы</a><span class="sep">/</span><span>' + esc(course.title) + "</span></div>" +
                 '<div class="hero mb-2">' +
                 '<div class="row wrap between">' +
                 "<div><h1>" + esc(course.title) + "</h1>" +
@@ -1432,7 +1436,7 @@
                 var assignmentContent = courseAssignments.length
                     ? '<div class="table-wrap"><table><thead><tr><th>' + (state.locale === "en" ? "Assignment" : "Задание") + "</th><th>" + (state.locale === "en" ? "Status" : "Статус") + "</th><th>" + (state.locale === "en" ? "Deadline" : "Дедлайн") + "</th><th>" + (state.locale === "en" ? "Points" : "Баллы") + "</th></tr></thead><tbody>" +
                       courseAssignments.map(function (a) {
-                          return "<tr><td><a href=\"#/assignments/" + a.id + '"><b>' + esc(a.title) + "</b></a>" +
+                          return "<tr><td><a href=\"/assignments/" + a.id + '"><b>' + esc(a.title) + "</b></a>" +
                               '<div class="small muted mono">' + esc(a.businessKey) + "</div></td>" +
                               "<td>" + statusBadge(a.status) + "</td><td>" + fmtDate(a.deadline) + "</td><td>" + (a.maxPoints || "—") + "</td></tr>";
                       }).join("") + "</tbody></table></div>"
@@ -1454,7 +1458,7 @@
                     tabBody.innerHTML = card(state.locale === "en" ? "Grades" : "Оценки", courseAssignments.length
                         ? '<div class="table-wrap"><table><thead><tr><th>' + (state.locale === "en" ? "Assignment" : "Задание") + "</th><th>" + (state.locale === "en" ? "Status" : "Статус") + "</th></tr></thead><tbody>" +
                           courseAssignments.map(function (a) {
-                              return "<tr><td><a href=\"#/submissions/" + a.id + '"><b>' + esc(a.title) + "</b></a></td><td>" + statusBadge(a.status) + "</td></tr>";
+                              return "<tr><td><a href=\"/submissions/" + a.id + '"><b>' + esc(a.title) + "</b></a></td><td>" + statusBadge(a.status) + "</td></tr>";
                           }).join("") + "</tbody></table></div>"
                         : emptyState("gradebook", state.locale === "en" ? "No grades" : "Оценок нет", state.locale === "en" ? "Grades will appear after review." : "Оценки появятся после проверки."));
                 }
@@ -1464,7 +1468,7 @@
 
     function renderNotFoundInline(host, msg) {
         host.innerHTML = '<div class="card">' + emptyState("search", msg || "Не найдено", "",
-            '<a class="btn btn-primary" href="#/dashboard">На главную</a>') + "</div>";
+            '<a class="btn btn-primary" href="/dashboard">На главную</a>') + "</div>";
     }
 
     /* --------------------------------------------------- Assignments list */
@@ -1551,7 +1555,7 @@
             var table =
                 '<div class="table-wrap"><table><thead><tr><th>Задание</th><th>Курс</th><th>Статус</th><th>Дедлайн</th><th>Баллы</th><th></th></tr></thead><tbody>' +
                 filtered.map(function (a) {
-                    return "<tr><td><a href=\"#/assignments/" + a.id + '"><b>' + esc(a.title) + "</b></a>" +
+                    return "<tr><td><a href=\"/assignments/" + a.id + '"><b>' + esc(a.title) + "</b></a>" +
                         '<div class="small muted mono">' + esc(a.businessKey) + "</div>" +
                         (a.description ? '<div class="small muted">' + esc(a.description.slice(0, 100)) + "</div>" : "") + "</td>" +
                         "<td>" + esc(cMap[a.courseId] || "—") + "</td>" +
@@ -1559,9 +1563,9 @@
                         "<td>" + fmtDate(a.deadline) + (a.deadline ? '<div class="small muted">' + relative(a.deadline) + "</div>" : "") + "</td>" +
                         "<td>" + (a.maxPoints || "—") + "</td>" +
                         '<td><div class="td-actions">' +
-                        '<a class="btn btn-sm btn-ghost" href="#/assignments/' + a.id + '">Открыть</a>' +
-                        (isStudent() ? '<a class="btn btn-sm btn-accent" href="#/assignments/' + a.id + '/submit">Сдать</a>' : "") +
-                        (isTeacher() ? '<a class="btn btn-sm btn-ghost" href="#/grading?assignment=' + a.id + '">Проверить</a>' : "") +
+                        '<a class="btn btn-sm btn-ghost" href="/assignments/' + a.id + '">Открыть</a>' +
+                        (isStudent() ? '<a class="btn btn-sm btn-accent" href="/assignments/' + a.id + '/submit">Сдать</a>' : "") +
+                        (isTeacher() ? '<a class="btn btn-sm btn-ghost" href="/grading?assignment=' + a.id + '">Проверить</a>' : "") +
                         "</div></td></tr>";
                 }).join("") + "</tbody></table></div>";
 
@@ -1587,7 +1591,7 @@
 
             var overdue = a.deadline && new Date(a.deadline) < new Date();
             var header =
-                '<div class="crumbs"><a href="#/assignments">Задания</a><span class="sep">/</span><span>' + esc(a.businessKey) + "</span></div>" +
+                '<div class="crumbs"><a href="/assignments">Задания</a><span class="sep">/</span><span>' + esc(a.businessKey) + "</span></div>" +
                 '<div class="hero mb-2"><div class="row wrap between">' +
                 "<div><div class=\"small muted mono\">" + esc(a.businessKey) + "</div>" +
                 "<h1>" + esc(a.title) + "</h1>" +
@@ -1597,9 +1601,9 @@
                 (a.deadline ? '<span class="chip' + (overdue ? " badge-danger" : "") + '">Дедлайн: ' + fmtDateTime(a.deadline) + "</span>" : "") +
                 "</div></div>" +
                 '<div class="row gap-sm">' +
-                (isStudent() && !overdue && a.status !== "APPROVED" ? '<a class="btn btn-primary" href="#/assignments/' + a.id + '/submit">Сдать работу</a>' : "") +
-                (isTeacher() ? '<a class="btn btn-ghost" href="#/grading?assignment=' + a.id + '">Проверить работы</a>' : "") +
-                '<a class="btn btn-ghost" href="#/submissions/' + a.id + '">Мои сдачи</a>' +
+                (isStudent() && !overdue && a.status !== "APPROVED" ? '<a class="btn btn-primary" href="/assignments/' + a.id + '/submit">Сдать работу</a>' : "") +
+                (isTeacher() ? '<a class="btn btn-ghost" href="/grading?assignment=' + a.id + '">Проверить работы</a>' : "") +
+                '<a class="btn btn-ghost" href="/submissions/' + a.id + '">Мои сдачи</a>' +
                 "</div></div></div>";
 
             var description = a.description
@@ -1632,11 +1636,11 @@
                                   "<td>" + esc((s.textAnswer || "").slice(0, 80)) + "</td><td>" +
                                   (s.fileName ? '<button class="btn btn-sm btn-ghost" data-submission-file="' + s.id + '" data-file-name="' + esc(s.fileName) + '">' + esc(s.fileName) + "</button>" : "—") +
                                   "</td>" +
-                                  '<td><a class="btn btn-sm btn-accent" href="#/grading?assignment=' + a.id + '&submission=' + s.id + '">Оценить</a></td></tr>';
+                                  '<td><a class="btn btn-sm btn-accent" href="/grading?assignment=' + a.id + '&submission=' + s.id + '">Оценить</a></td></tr>';
                           }).join("") + "</tbody></table></div>"
                         : emptyState("inbox", "Работ пока нет", "Студенты ещё не сдали это задание.");
                     extra.innerHTML = card("Все сдачи (" + subs.length + ")", body,
-                        '<a class="btn btn-sm btn-primary" href="#/grading?assignment=' + a.id + '">К проверке</a>');
+                        '<a class="btn btn-sm btn-primary" href="/grading?assignment=' + a.id + '">К проверке</a>');
                     bindSubmissionFileDownloads(extra, a.id);
 
                     var approveBtn = a.status === "CHECKED"
@@ -1674,10 +1678,10 @@
                   }).join("") + "</tbody></table></div>"
                 : emptyState("inbox", "Сдач нет", "Вы ещё не отправляли решение.");
             host.innerHTML =
-                '<div class="crumbs"><a href="#/assignments/' + params.assignmentId + '">Задание</a><span class="sep">/</span><span>Сдачи</span></div>' +
+                '<div class="crumbs"><a href="/assignments/' + params.assignmentId + '">Задание</a><span class="sep">/</span><span>Сдачи</span></div>' +
                 '<div class="hero mb-2"><h1>История сдач</h1><p class="small">Все ваши попытки по заданию.</p></div>' +
                 card("Попытки", content,
-                    '<a class="btn btn-sm btn-primary" href="#/assignments/' + params.assignmentId + '/submit">Новая сдача</a>');
+                    '<a class="btn btn-sm btn-primary" href="/assignments/' + params.assignmentId + '/submit">Новая сдача</a>');
             hydrateFeedback(params.assignmentId);
             bindSubmissionFileDownloads(host, params.assignmentId);
         });
@@ -1715,7 +1719,7 @@
 
             host.innerHTML = pageHead("Сдача", "Отправить решение",
                 "Задание: " + a.title) +
-                '<div class="crumbs"><a href="#/assignments/' + a.id + '">← Назад к заданию</a></div>' +
+                '<div class="crumbs"><a href="/assignments/' + a.id + '">← Назад к заданию</a></div>' +
                 card("Ваш ответ",
                     (overdue ? '<div class="card mb-2" style="border-color:var(--bad);background:rgba(255,111,145,.08)"><b style="color:var(--bad)">Дедлайн истёк.</b> <span class="soft small">Отправка новой сдачи недоступна, но вы можете редактировать существующую до блокировки.</span></div>' : "") +
                     '<div class="grid cols-2">' +
@@ -1730,7 +1734,7 @@
                     '<button class="btn btn-accent btn-block" id="upload-btn">Загрузить файл</button>' +
                     '<p class="small muted mt-2">Можно отправить и текст, и файл.</p>' +
                     "</div></div>") +
-                '<div class="mt-2"><a class="btn btn-ghost" href="#/submissions/' + a.id + '">Мои сдачи</a></div>';
+                '<div class="mt-2"><a class="btn btn-ghost" href="/submissions/' + a.id + '">Мои сдачи</a></div>';
 
             $("#text-form").addEventListener("submit", function (e) {
                 e.preventDefault();
@@ -2335,12 +2339,23 @@
             loadNotifications().then(function () {
                 if (!state.token) return;
                 // Re-render the shell (nav unread badges) only if we're on an authed page.
-                if (!isPublic(parseHash().path)) renderShell();
+                if (!isPublic(parseLocation().path)) renderShell();
             });
         }
     }
 
-    window.addEventListener("hashchange", render);
+    document.addEventListener("click", function (event) {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+                event.ctrlKey || event.shiftKey || event.altKey) return;
+        var link = event.target.closest("a[href]");
+        if (!link || link.target || link.hasAttribute("download")) return;
+        var target = new URL(link.href, location.href);
+        if (target.origin !== location.origin || !matchRoute(target.pathname)) return;
+        event.preventDefault();
+        navigate(target.pathname + target.search);
+    });
+
+    window.addEventListener("popstate", render);
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", boot);
     } else {

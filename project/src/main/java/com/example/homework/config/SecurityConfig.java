@@ -52,7 +52,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/prometheus").permitAll()
                         .requestMatchers(HttpMethod.GET, "/", "/index.html", "/app.css", "/app.js",
                                 "/cosmos.js", "/favicon.ico", "/assets/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/login", "/register", "/dashboard/**",
+                        .requestMatchers(HttpMethod.GET, "/login", "/register", "/verify-email", "/404", "/dashboard/**",
                                 "/courses/**", "/assignments/**", "/submissions/**", "/grading/**",
                                 "/gradebook/**", "/notifications/**", "/profile", "/settings",
                                 "/admin/**").permitAll()
