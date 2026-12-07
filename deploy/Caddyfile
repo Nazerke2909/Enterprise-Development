@@ -1,0 +1,33 @@
+# Caddy reverse proxy in front of the application container.
+#
+# Caddy terminates TLS with an automatically renewed Let's Encrypt certificate
+# and forwards everything to the app. Forwarded headers (X-Forwarded-For/Proto)
+# are set by Caddy, and the application reads them because
+# server.forward-headers-strategy=framework is enabled.
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Uploads (course materials, submissions) are capped at 25 MB by the app.
+	request_body {
+		max_size 25MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy app:8080 {
+		health_uri /actuator/health/liveness
+		health_interval 30s
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

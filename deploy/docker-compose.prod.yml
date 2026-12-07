@@ -1,0 +1,98 @@
+# Production stack for a small single-VM deployment (e.g. Oracle Cloud Always Free).
+#
+#   cp deploy/.env.prod.example deploy/.env.prod
+#   # edit deploy/.env.prod (DOMAIN, passwords, SMTP)
+#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod up -d
+#
+# Only Caddy is published on the host (80/443). PostgreSQL and the application
+# are reachable only inside the Docker network. Caddy obtains and renews the
+# TLS certificate for ${DOMAIN} automatically.
+
+name: quanta
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-css}
+      POSTGRES_USER: ${POSTGRES_USER:-css}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env.prod}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+    # Tuned for a 1 GB RAM VM; raise shared_buffers if the instance has more memory.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - max_connections=40
+
+  app:
+    image: ${APP_IMAGE:-ghcr.io/nazerke2909/quanta:latest}
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: "8080"
+      CSS_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-css}
+      CSS_DB_USER: ${POSTGRES_USER:-css}
+      CSS_DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env.prod}
+      CSS_JWT_SECRET: ${CSS_JWT_SECRET:?set CSS_JWT_SECRET in deploy/.env.prod}
+      # Public address used in e-mail links; overrides anything derived from a request.
+      APP_FRONTEND_BASE_URL: https://${DOMAIN:?set DOMAIN in deploy/.env.prod}
+      APP_STORAGE_DIR: /app/uploads
+      # Optional external notification service. Leave empty to disable.
+      CSS_DOWNSTREAM_URL: ${CSS_DOWNSTREAM_URL:-}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_PROTOCOL: smtp
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_SMTP_AUTH: "true"
+      MAIL_SMTP_STARTTLS: "true"
+      # Creates the first administrator on the first start only.
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--Xms256m -Xmx512m}
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --output-document=- http://127.0.0.1:8080/actuator/health/liveness | grep -q '\"status\":\"UP\"'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+
+  # Publishes the app on 80/443. Set DOMAIN to a hostname that resolves to this
+  # server; for local tests use http://localhost with DOMAIN=localhost and the
+  # internal TLS authority, which browsers will warn about.
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in deploy/.env.prod}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:
+  caddy_config:

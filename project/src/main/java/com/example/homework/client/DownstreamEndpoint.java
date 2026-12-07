@@ -23,6 +23,15 @@ public class DownstreamEndpoint {
         this.restClient = restClient;
     }
 
+    /** An endpoint that has no destination: every notification is a no-op. */
+    public static DownstreamEndpoint disabled(Duration timeout) {
+        return new DownstreamEndpoint(null, timeout, null);
+    }
+
+    public boolean isEnabled() {
+        return restClient != null && baseUrl != null;
+    }
+
     public URI baseUrl() {
         return baseUrl;
     }
@@ -32,6 +41,9 @@ public class DownstreamEndpoint {
     }
 
     public void notifyStatusChanged(AssignmentId id, AssignmentStatus status) {
+        if (!isEnabled()) {
+            return;
+        }
         try {
             restClient.post()
                     .uri("/notifications")

@@ -5,3 +5,8 @@ target/
 *.log
 .env
 uploads/
+
+# Production deployment secrets (only *.example files are committed)
+deploy/env.prod
+deploy/.env.prod
+backups/

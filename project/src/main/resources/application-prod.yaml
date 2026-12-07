@@ -23,9 +23,12 @@ spring:
 app:
   jwt:
     secret: ${CSS_JWT_SECRET}
+  # Optional. When CSS_DOWNSTREAM_URL is not set downstream notifications are
+  # disabled instead of being sent to a local development address.
   downstream:
-    base-url: ${CSS_DOWNSTREAM_URL:http://localhost:9090}
+    base-url: ${CSS_DOWNSTREAM_URL:}
     timeout: ${CSS_DOWNSTREAM_TIMEOUT:2s}
+  frontend-base-url: ${APP_FRONTEND_BASE_URL:}
   bootstrap:
     admin:
       username: ${ADMIN_USERNAME:}
