@@ -62,10 +62,31 @@ public class CourseMaterialService {
                 .toList();
     }
 
-    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+            @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     @Transactional
     public void delete(UUID materialId) {
         materials.deleteById(materialId);
+    }
+
+    /** Resolve a stored material file for download, refusing paths outside the storage root. */
+    @Transactional(readOnly = true)
+    public MaterialFile download(UUID courseId, UUID materialId) {
+        CourseMaterialEntity entity = materials.findById(materialId)
+                .filter(row -> row.getCourseId().equals(courseId))
+                .orElseThrow(() -> new CourseNotFound(materialId.toString()));
+        String stored = entity.getFilePath();
+        Path file = stored == null ? null : Path.of(stored).toAbsolutePath().normalize();
+        if (file == null || !file.startsWith(storageDir.toAbsolutePath().normalize()) || !Files.isRegularFile(file)) {
+            throw new CourseNotFound(materialId.toString());
+        }
+        String name = entity.getFileName() == null || entity.getFileName().isBlank()
+                ? file.getFileName().toString()
+                : entity.getFileName();
+        return new MaterialFile(file, name, entity.getContentType());
+    }
+
+    /** A file on disk together with its display name and media type. */
+    public record MaterialFile(Path path, String fileName, String contentType) {
     }
 
     private String storeFile(UUID courseId, MultipartFile file) {

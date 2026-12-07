@@ -45,7 +45,8 @@ public class SubmissionService {
     private final CourseRepository courses;
     private final EnrollmentRepository enrollments;
     private final UserRepository users;
-    private final NotificationService notifications;
+        private final NotificationService notifications;
+    private final PublicUrlBuilder urls;
     private final Path storageDir;
 
     public SubmissionService(SubmissionRepository submissions,
@@ -55,6 +56,7 @@ public class SubmissionService {
                              EnrollmentRepository enrollments,
                              UserRepository users,
                              NotificationService notifications,
+                             PublicUrlBuilder urls,
                              @Value("${app.storage.dir:uploads}") String storageDir) {
         this.submissions = submissions;
         this.feedback = feedback;
@@ -63,6 +65,7 @@ public class SubmissionService {
         this.enrollments = enrollments;
         this.users = users;
         this.notifications = notifications;
+        this.urls = urls;
         this.storageDir = Path.of(storageDir);
     }
 
@@ -96,11 +99,13 @@ public class SubmissionService {
                 .stream().findFirst()
                 .orElseGet(() -> new SubmissionEntity(
                         UUID.randomUUID(), assignmentId, studentId, null));
-        entity.attachFile(file.getOriginalFilename(), stored);
+                entity.attachFile(file.getOriginalFilename(), stored);
         submissions.saveAndFlush(entity);
         advanceToSubmitted(assignment, studentUsername);
         notifications.notifyUser(studentUsername,
-                "File '" + file.getOriginalFilename() + "' uploaded for " + assignment.getBusinessKey());
+                "File '" + file.getOriginalFilename() + "' uploaded for " + assignment.getBusinessKey()
+                        + " - download it from the assignment page: "
+                        + urls.absolute("/assignments/" + assignmentId));
         return SubmissionRecord.from(entity);
     }
 

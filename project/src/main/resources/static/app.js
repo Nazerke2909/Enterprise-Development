@@ -577,17 +577,49 @@
                         });
                     }
                     return response.blob().then(function (blob) {
-                        var url = URL.createObjectURL(blob);
-                        var link = document.createElement("a");
-                        link.href = url;
-                        link.download = button.getAttribute("data-file-name") || "submission";
-                        document.body.appendChild(link);
-                        link.click();
-                        link.remove();
-                        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                        saveBlob(button.getAttribute("data-file-name") || "submission", blob);
                     });
                 }).catch(function () {
                     toastErr("Не удалось скачать файл", "Проверьте соединение и попробуйте ещё раз.");
+                });
+            });
+        });
+    }
+
+    /* Saves an already authenticated response blob under the given file name. */
+    function saveBlob(fileName, blob) {
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    /* Downloads a course material through the authenticated API; same pattern as submissions. */
+    function bindMaterialFileDownloads(host, courseId) {
+        $$("[data-material-file]", host).forEach(function (button) {
+            button.addEventListener("click", function () {
+                var materialId = button.getAttribute("data-material-file");
+                fetch("/api/v1/courses/" + courseId + "/materials/" + materialId + "/file", {
+                    headers: state.token ? { Authorization: "Bearer " + state.token } : {}
+                }).then(function (response) {
+                    if (!response.ok) {
+                        return response.text().then(function (text) {
+                            var data = null;
+                            try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+                            handleError({ ok: false, status: response.status, data: data }, "Не удалось скачать файл");
+                            return null;
+                        });
+                    }
+                    return response.blob().then(function (blob) {
+                        saveBlob(button.getAttribute("data-file-name") || "material", blob);
+                    });
+                }).catch(function () {
+                    toastErr("Не удалось скачать файл",
+                        "Проверьте подключение и попробуйте снова.");
                 });
             });
         });
@@ -1403,10 +1435,14 @@
                     ? materials.map(function (m) {
                         return '<div class="list-row"><span class="ico">' + icon("document") + '</span>' +
                             '<div class="grow"><div style="font-weight:600">' + esc(m.fileName) + "</div>" +
-                            '<div class="small muted">' + (m.sizeBytes ? Math.round(m.sizeBytes / 1024) + " KB · " : "") + fmtDateTime(m.uploadedAt) + "</div></div></div>";
+                            '<div class="small muted">' + (m.sizeBytes ? Math.round(m.sizeBytes / 1024) + " KB · " : "") + fmtDateTime(m.uploadedAt) + "</div>" +
+                            '<button class="btn btn-sm btn-ghost" data-material-file="' + esc(m.id) + '" data-file-name="' + '"' + esc(m.fileName) + '"' +
+                            '">' +
+                            (state.locale === "en" ? "Download" : "Скачать") + "</button></div>";
                     }).join("")
                     : emptyState("folder", state.locale === "en" ? "No files" : "Материалов нет", state.locale === "en" ? "No course files have been uploaded." : "Преподаватель может загрузить файлы курса."),
                     fileActions);
+                bindMaterialFileDownloads(tabBody, params.id);
 
                 if (isTeacher()) {
                     $("#manage-course").addEventListener("click", function () {
