@@ -39,8 +39,8 @@ services:
       MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-true}
       MAIL_SMTP_STARTTLS: ${MAIL_SMTP_STARTTLS:-true}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
-        ports:
+            ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    ports:
       - "${APP_PORT:-8082}:8080"
     volumes:
       - uploads:/app/uploads
