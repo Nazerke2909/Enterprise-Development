@@ -56,6 +56,9 @@ services:
       MAIL_FROM: ${MAIL_FROM:-}
       MAIL_SMTP_AUTH: "true"
       MAIL_SMTP_STARTTLS: "true"
+      # Health of the mail indicator. Set to false when SMTP is not configured
+      # yet so /actuator/health stays UP (e-mail sending is simply disabled).
+      MANAGEMENT_HEALTH_MAIL_ENABLED: ${MAIL_HEALTH_ENABLED:-true}
       # Creates the first administrator on the first start only.
       ADMIN_USERNAME: ${ADMIN_USERNAME:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}

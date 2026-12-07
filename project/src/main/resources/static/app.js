@@ -904,7 +904,7 @@
         var hideTimer = null;
         // Ширина зоны захвата у левого края экрана, при наведении на которую
         // выезжает меню (px). Соответствует ~30vw, но ограничено сверху.
-        var TRIGGER_WIDTH = Math.min(Math.round(window.innerWidth * 0.30), 420);
+        var TRIGGER_WIDTH = 12; // narrow strip at the very left edge
 
         function reveal() {
             if (sb.hidden) return;
@@ -943,7 +943,7 @@
         }
 
         function onResize() {
-            TRIGGER_WIDTH = Math.min(Math.round(window.innerWidth * 0.30), 420);
+            TRIGGER_WIDTH = 12; // narrow strip at the very left edge
         }
 
         document.addEventListener("mousemove", onMove);

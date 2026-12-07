@@ -31,3 +31,30 @@
 		format console
 	}
 }
+
+# Plain-HTTP access by public IP, no redirect. Usable immediately, before the
+# domain's A record points at this VM. Use the domain (HTTPS) afterwards.
+http://92.6.187.244 {
+	encode zstd gzip
+
+	request_body {
+		max_size 25MB
+	}
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy app:8080 {
+		health_uri /actuator/health/liveness
+		health_interval 30s
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}
