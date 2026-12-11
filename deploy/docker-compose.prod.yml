@@ -1,8 +1,8 @@
 # Production stack for a small single-VM deployment (e.g. Oracle Cloud Always Free).
 #
-#   cp deploy/.env.prod.example deploy/.env.prod
-#   # edit deploy/.env.prod (DOMAIN, passwords, SMTP)
-#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod up -d
+#   cp deploy/env.prod.example deploy/env.prod
+#   # edit deploy/env.prod (DOMAIN, passwords, SMTP)
+#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/env.prod up -d
 #
 # Only Caddy is published on the host (80/443). PostgreSQL and the application
 # are reachable only inside the Docker network. Caddy obtains and renews the
@@ -16,7 +16,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-css}
       POSTGRES_USER: ${POSTGRES_USER:-css}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env.prod}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/env.prod}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -41,10 +41,10 @@ services:
       SERVER_PORT: "8080"
       CSS_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-css}
       CSS_DB_USER: ${POSTGRES_USER:-css}
-      CSS_DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env.prod}
-      CSS_JWT_SECRET: ${CSS_JWT_SECRET:?set CSS_JWT_SECRET in deploy/.env.prod}
+      CSS_DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/env.prod}
+      CSS_JWT_SECRET: ${CSS_JWT_SECRET:?set CSS_JWT_SECRET in deploy/env.prod}
       # Public address used in e-mail links; overrides anything derived from a request.
-      APP_FRONTEND_BASE_URL: https://${DOMAIN:?set DOMAIN in deploy/.env.prod}
+      APP_FRONTEND_BASE_URL: https://${DOMAIN:?set DOMAIN in deploy/env.prod}
       APP_STORAGE_DIR: /app/uploads
       # Optional external notification service. Leave empty to disable.
       CSS_DOWNSTREAM_URL: ${CSS_DOWNSTREAM_URL:-}
@@ -82,7 +82,7 @@ services:
   caddy:
     image: caddy:2-alpine
     environment:
-      DOMAIN: ${DOMAIN:?set DOMAIN in deploy/.env.prod}
+      DOMAIN: ${DOMAIN:?set DOMAIN in deploy/env.prod}
     ports:
       - "80:80"
       - "443:443"
